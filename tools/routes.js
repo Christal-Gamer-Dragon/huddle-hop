@@ -1,0 +1,182 @@
+// Routes: what the crew does in each room. A = doctor 0, B = doctor 1, 'rest' = everyone else.
+// Every route must work for 2, 3, 4 and 6 doctors.
+(function () {
+  const S = BOT.S, { front, back, except } = BOT;
+  // roles picked once, when a step starts
+  const role = {};
+  const pick = (name, f) => W => (role[name] = f(W));
+  const as = name => () => role[name];
+  const keyHeld = W => W.key && (W.key.holder !== null || W.key.used);
+  const R = {};
+  // 1 · The Crypt Stair: B stands at the ledge, A climbs on B's hat, takes the key, everyone enters.
+  R[0] = () => [
+    S.par(S.walk(1, 548), S.walk('rest', 470)),
+    S.stack(0, 1),
+    S.climb(0, 640, 416),
+    S.climb(0, 690, 416),
+    S.wait(keyHeld),
+    S.door('all'),
+  ];
+  // 2 · The Portcullis: A holds the near stone, the crew crosses, B holds the far stone, A crosses and is the base.
+  R[1] = () => [
+    S.walk(0, 355, { tol: 9 }),
+    S.hold(S.walk(0, 355, { tol: 9 }), S.par(S.walk(1, 611), S.walk('rest', 594, { spread: 26 }))),
+    S.hold(S.walk(1, 611), S.walk(0, 741)),
+    S.stack(1, 0),
+    S.climb(1, 800, 416),
+    S.climb(1, 830, 416),
+    S.wait(keyHeld),
+    S.door('all'),
+  ];
+  // 3 · The Reliquary: everyone lines up and pushes the reliquary to the ledge; whoever is in front climbs for the key.
+  R[2] = () => [
+    S.walk('all', 261, { spread: 28 }),
+    S.push('all', 1, W => W.boxes[0].x >= 640),
+    S.climb(pick('A', front(0)), 760, 384),
+    S.climb(as('A'), 810, 384),
+    S.wait(keyHeld),
+    S.door('all'),
+  ];
+  // 4 · The Bell Tower: stack for the key, then the whole order rides the lift up to the door.
+  R[3] = () => [
+    S.par(S.walk(1, 548), S.walk('rest', 470)),
+    S.stack(0, 1),
+    S.climb(0, 600, 416),
+    S.climb(0, 650, 416),
+    S.wait(keyHeld),
+    S.walk('all', 70, { dir: 1, spread: 30 }),
+    S.wait(W => W.lift.y === W.lift.topY),
+    S.door('all'),
+  ];
+  // 5 · The Chapter House: push the reliquary to the shelf, the two in front stack beside the floating ledge for the key,
+  // the climber throws the lever, then everyone goes through.
+  R[4] = () => [
+    S.walk('all', 229, { spread: 28 }),
+    S.push('all', 1, W => W.boxes[0].x >= 576),
+    S.wait(W => { pick('A', front(0))(W); pick('B', front(1))(W); return true; }),
+    S.walk(W => except(role.A, role.B)(W), 150, { spread: 28 }),
+    S.walk(as('B'), 452),
+    S.stack(as('A'), as('B')),
+    S.leap(as('A'), 390, 416, 4, 12),
+    S.wait(keyHeld),
+    S.climb(as('A'), 700, 384, 3),
+    S.wait(W => W.plates.some(p => p.latch && p.on)),
+    S.door('all'),
+  ];
+  window.ROUTES = R;
+})();
+(function () {
+  const S = BOT.S, { front, back, except, nearest } = BOT, R = window.ROUTES;
+  const keyHeld = W => W.key && (W.key.holder !== null || W.key.used);
+  // a fresh role table per run
+  function kit() {
+    const role = {}, done = new Set();
+    const pick = (name, f) => W => (role[name] = f(W));
+    const as = name => () => (role[name] === undefined ? -1 : role[name]);
+    const set = (name, f) => S.wait(W => { role[name] = f(W); return true; });
+    // run `stepsFor` once per doctor, choosing the next doctor with `chooser` among those not done yet
+    function each(chooser, stepsFor) {
+      const out = [];
+      for (let k = 0; k < 6; k++) {
+        const nm = 'each' + k + '_' + Math.random();
+        out.push(S.wait(W => { const left = W.players.map((_, i) => i).filter(i => !done.has(i)); role[nm] = k < W.players.length && left.length ? chooser(W, left) : -1; if (role[nm] >= 0) done.add(role[nm]); return true; }));
+        stepsFor(as(nm), k, nm).forEach(st => out.push(() => (role[nm] < 0 ? true : st())));
+      }
+      out.push(S.wait(() => { done.clear(); return true; }));
+      return out;
+    }
+    const rightmost = (W, left) => left.sort((a, b) => W.players[b].x - W.players[a].x)[0];
+    const leftmost = (W, left) => left.sort((a, b) => W.players[a].x - W.players[b].x)[0];
+    const closestTo = x => (W, left) => left.sort((a, b) => Math.abs(W.players[a].x - x) - Math.abs(W.players[b].x - x))[0];
+    return { role, pick, as, set, each, rightmost, leftmost, closestTo };
+  }
+
+  // 6 · The Sepulchre
+  R[5] = () => { const k = kit(); return [
+    S.walk('all', 229, { spread: 28 }),
+    S.push('all', 1, W => W.boxes[0].x >= 384), S.wait(W => W.boxes[0].y >= 448),
+    S.walkList('all', [530, 558, 586, 614, 642, 670]),
+    k.set('B', front(0)), k.set('A', front(1)),
+    S.walk(k.as('B'), 740),
+    S.stack(k.as('A'), k.as('B')),
+    S.climb(k.as('A'), 800, 320), S.climb(k.as('A'), 840, 320),
+    S.wait(keyHeld), S.door('all'),
+  ]; };
+  // 7 · Drumroll
+  R[6] = () => { const k = kit(); return [
+    k.set('B', back(0)), k.set('A', back(1)),
+    S.walk(k.as('B'), 162),
+    S.stack(k.as('A'), k.as('B')),
+    S.climb(k.as('A'), 70, 416),
+    S.wait(keyHeld),
+    ...k.each(k.rightmost, (i, n) => [S.climb(i, 760 - n * 30, 384, 4)]),
+    S.door('all'),
+  ]; };
+  // 8 · Toll the Bell
+  R[7] = () => { const k = kit(); return [
+    k.set('B', back(0)), k.set('A', back(1)),
+    S.walk(k.as('B'), 130),
+    S.stack(k.as('A'), k.as('B')),
+    S.climb(k.as('A'), 60, 416), S.wait(keyHeld),
+    ...k.each(k.rightmost, (i, n) => [S.walk(i, 323), S.leap(i, 612 - n * 26, 512)]),
+    k.set('P1', back(0)), k.set('P2', back(1)),
+    S.walk(k.as('P1'), 515, { tol: 9 }),
+    S.hold(S.walk(k.as('P1'), 515, { tol: 9 }), S.par(S.walk(k.as('P2'), 707, { tol: 9 }), S.walk(W => except(k.role.P1, k.role.P2)(W), 900, { spread: 28 }))),
+    S.hold(S.walk(k.as('P2'), 707, { tol: 9 }), S.walk(k.as('P1'), 790)),
+    S.door('all'),
+  ]; };
+  // 9 · The Rafters
+  R[8] = () => { const k = kit(); return [
+    ...k.each(k.rightmost, (i, n, nm) => [
+      S.walk(i, 259), S.leap(i, 380, 352),
+      n === 0 ? S.seq(S.walk(i, 582), S.wait(W => { k.role.B = i(); return true; }))
+      : n === 1 ? S.seq(S.stack(i, k.as('B')), S.leap(i, 530, 256, 4, 12), S.wait(keyHeld))
+      : S.walk(i, 900 - (n - 2) * 26),
+    ]),
+    S.door('all'),
+  ]; };
+  // 10 · Double Bounce
+  R[9] = () => { const k = kit(); return [
+    k.set('B', back(0)), k.set('A', back(1)),
+    S.walk(k.as('B'), 98),
+    S.stack(k.as('A'), k.as('B')),
+    S.climb(k.as('A'), 40, 416), S.wait(keyHeld),
+    ...k.each(k.rightmost, (i, n) => [S.walk(i, 323), S.leap(i, 548 - n * 32, 384)]),
+    k.set('P1', nearest(451)),
+    S.walk(k.as('P1'), 451, { tol: 9 }),
+    S.hold(S.walk(k.as('P1'), 451, { tol: 9 }), S.seq(...k.each((W, left) => k.rightmost(W, left.filter(i => i !== k.role.P1)) ?? -1, (i, n) => [
+      S.walk(i, 579, { tol: 9 }), S.leap(i, 660, 224),
+      n === 0 ? S.seq(S.walk(i, 771, { tol: 9 }), S.wait(W => { k.role.P2 = i(); return true; })) : S.walk(i, 900 - (n - 1) * 26),
+    ]))),
+    S.hold(S.walk(k.as('P2'), 771, { tol: 9 }), S.seq(S.walk(k.as('P1'), 579, { tol: 9 }), S.leap(k.as('P1'), 660, 224), S.walk(k.as('P1'), 720))),
+    S.door('all'),
+  ]; };
+  // 11 · The Cracked Bell
+  R[10] = () => { const k = kit(); return [
+    k.set('Pa', front(0)),
+    S.walk(k.as('Pa'), 227, { tol: 9 }),
+    S.hold(S.walk(k.as('Pa'), 227, { tol: 9 }), S.walkList(W => except(k.role.Pa)(W), [612, 586, 560, 534, 420])),
+    k.set('Pb', W => nearest(355, [k.role.Pa])(W)),
+    S.hold(S.walk(k.as('Pa'), 227, { tol: 9 }), S.walk(k.as('Pb'), 355, { tol: 9 })),
+    S.hold(S.walk(k.as('Pb'), 355, { tol: 9 }), S.walk(k.as('Pa'), 400)),
+    k.set('B', W => nearest(610, [])(W)), k.set('A', W => nearest(610, [k.role.B])(W)),
+    S.par(S.walk(k.as('B'), 610), S.walk(k.as('A'), 655)),
+    S.stack(k.as('A'), k.as('B')), S.leap(k.as('A'), 565, 416, 4, 12), S.wait(keyHeld),
+    k.set('Pc', W => nearest(611, [k.role.A])(W)),
+    S.walk(k.as('Pc'), 611, { tol: 9 }),
+    S.hold(S.walk(k.as('Pc'), 611, { tol: 9 }), S.walkList(W => except(k.role.Pc)(W), [900, 874, 740, 714, 688])),
+    k.set('Pd', W => nearest(707, [k.role.Pc])(W)),
+    S.hold(S.walk(k.as('Pc'), 611, { tol: 9 }), S.walk(k.as('Pd'), 707, { tol: 9 })),
+    S.hold(S.walk(k.as('Pd'), 707, { tol: 9 }), S.walk(k.as('Pc'), 677, { tol: 5 })),
+    S.door('all'),
+  ]; };
+  // 12 · Belfry Summit
+  R[11] = () => { const k = kit(); return [
+    S.walk('all', 70, { dir: 1, spread: 30 }),
+    S.wait(W => W.lift.y === W.lift.topY),
+    k.set('B', front(0)), k.set('A', front(1)),
+    S.walk(k.as('B'), 708), S.stack(k.as('A'), k.as('B')), S.climb(k.as('A'), 770, 192), S.wait(keyHeld),
+    ...k.each(k.closestTo(643), (i, n) => [S.walk(i, 643), S.leap(i, 560, 128), S.walk(i, 400 + n * 26)]),
+    S.door('all'),
+  ]; };
+})();

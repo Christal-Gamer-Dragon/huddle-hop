@@ -59,6 +59,10 @@ There's also **Same-screen co-op** for up to 4 players on one keyboard (WASD, ar
 - A free relay server (Metered Open Relay) passes data between players whose home networks block a direct link.
 - Some very strict networks (some school or office Wi-Fi) block peer-to-peer connections. If a friend can't connect, try phone data or a home network.
 
+## The bot crew
+
+`tools/test_bots.py` loads the game in a headless browser and has a crew of bots play every room from start to door with 2, 3, 4 and 6 doctors, using only left, right, jump and door inputs. The routes the bots follow live in `tools/routes.js`. Run it from this folder with `python3 tools/test_bots.py` (it needs Playwright).
+
 ## Adding rooms
 
 Rooms are drawn as text in the `LEVELS` array near the top of `index.html`. Each one is 30 characters wide and 17 rows tall:

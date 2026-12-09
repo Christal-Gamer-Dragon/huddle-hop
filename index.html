@@ -195,6 +195,7 @@ const T = 32, COLS = 30, ROWS = 17, W = COLS * T, H = ROWS * T;
 const PW = 26, PH = 26;
 const GRAV = 1800, JUMP = 560, SPEED = 190, ACC_G = 2600, ACC_A = 1700, MAXFALL = 900;
 const PUSH_SPEED = 80, LIFT_SPEED = 75, DT = 1 / 60;
+const DRUM_V = 820, CANNON_VX = 520, CANNON_VY = 700, PAN_SPEED = 70, LANTERN_R = 150;
 const MAX_PLAYERS = 6;
 const PEER_PREFIX = 'huddlehop-v1-';
 // Relay (TURN) server. Players on different home networks often can't connect directly,
@@ -219,7 +220,7 @@ const PARAMS = new URLSearchParams(location.search);
 const NET_MODE = PARAMS.get('net') === 'bc' ? 'bc' : 'peer'; // 'bc' = BroadcastChannel, used for local testing
 
 const COLORS = ['#d9434a', '#38b2a8', '#e2b23f', '#9a72e0', '#5fb565', '#d8cfc0'];
-const GROUP_COLORS = { p: '#e0524f', q: '#4fc3c9', r: '#a98bff' };
+const GROUP_COLORS = { p: '#e0524f', q: '#4fc3c9', r: '#a98bff', h: '#e2b23f', fuse: '#ff8c3a' };
 const FUN_NAMES = ['Dr. Rook', 'Dr. Crow', 'Dr. Raven', 'Dr. Ash', 'Dr. Wormwood', 'Dr. Vesper', 'Dr. Mortis', 'Dr. Thorne', 'Dr. Grimm', 'Dr. Myrrh', 'Dr. Hollow', 'Dr. Sable'];
 
 // ---------- levels ----------
@@ -316,10 +317,138 @@ const LEVELS = [
     '#.......B...........####..Q..#',
     '#SSSSSS.............####..Q.D#',
     '##############################'] },
+  { name: "The Sepulchre", hint: "Too wide to jump. Tip the reliquary into the spiked trench and walk across it.", map: [
+    '##############################',
+    '#............................#',
+    '#............................#',
+    '#............................#',
+    '#............................#',
+    '#............................#',
+    '#............................#',
+    '#............................#',
+    '#.R..........................#',
+    '#.........................K..#',
+    '#.......................######',
+    '#.......B...............######',
+    '#.SSSSSS...........D....######',
+    '############....##############',
+    '############....##############',
+    '############XXXX##############',
+    '##############################'] },
+  { name: "Drumroll", hint: "Hold jump as you land on a bone drum to bounce high. Everyone bounces up to the door.", map: [
+    '##############################',
+    '#............................#',
+    '#............................#',
+    '#............................#',
+    '#............................#',
+    '#............................#',
+    '#............................#',
+    '#.....................R......#',
+    '#............................#',
+    '#............................#',
+    '#............................#',
+    '#.........................D..#',
+    '#.K...............############',
+    '#####.............############',
+    '#####.............############',
+    '#####..SSSSSS...JJ############',
+    '##############################'] },
+  { name: "Toll the Bell", hint: "Spikes are too wide to jump, so bounce over them. Then take turns on the stones.", map: [
+    '##############################',
+    '#...................#........#',
+    '#...................#........#',
+    '#...................#........#',
+    '#...................#........#',
+    '#...................#........#',
+    '#...................#........#',
+    '#...................#........#',
+    '#...................#........#',
+    '#...................#........#',
+    '#...................Q........#',
+    '#...................Q.......R#',
+    '#.K.................Q........#',
+    '####................Q........#',
+    '####................Q........#',
+    '####SSSSSSJXXXX.q...Q.q...D..#',
+    '##############################'] },
+  { name: "The Rafters", hint: "Bounce up to the rafters and hop across. The key is one hat higher.", map: [
+    '##############################',
+    '#............................#',
+    '#............................#',
+    '#............................#',
+    '#............................#',
+    '#............................#',
+    '#............................#',
+    '#...............K............#',
+    '#...............##...........#',
+    '#............................#',
+    '#............................#',
+    '#.........####..####....R....#',
+    '#............................#',
+    '#............................#',
+    '#............................#',
+    '#SSSSSS.JXXXXXXXXXXXX......D.#',
+    '##############################'] },
+  { name: "Double Bounce", hint: "Two drums, two stones. Hold the gate from below until a friend holds it from above.", map: [
+    '##############################',
+    '#....................#.......#',
+    '#....................#.......#',
+    '#....................#.......#',
+    '#....................P.......#',
+    '#....................P.......#',
+    '#....................P..p..D.#',
+    '#............R......##########',
+    '#...................##########',
+    '#...................##########',
+    '#...................##########',
+    '#.............p...J.##########',
+    '#K..........##################',
+    '###.........##################',
+    '###.........##################',
+    '###SSSSSS.J.##################',
+    '##############################'] },
+  { name: "The Cracked Bell", hint: "Two gates, four stones. Pass each other through, one stone at a time.", map: [
+    '##############################',
+    '#.........#.........#........#',
+    '#.........#.........#........#',
+    '#.........#.........#........#',
+    '#.........#.........#........#',
+    '#.........#.........#........#',
+    '#.........#.........#........#',
+    '#.........#.........#........#',
+    '#.........#.........#........#',
+    '#.........#.........#........#',
+    '#.........P.........Q........#',
+    '#.........P.R.......Q........#',
+    '#.........P......K..Q........#',
+    '#.........P......##.Q........#',
+    '#.........P.........Q........#',
+    '#SSSSSSp..Pp..XX...qQ.q.XX.D.#',
+    '##############################'] },
+  { name: "Belfry Summit", hint: "The lift waits for everyone. Then bounce to the summit.", liftTo: 9, map: [
+    '##############################',
+    '#............................#',
+    '#............................#',
+    '#............D...............#',
+    '#...........#######........R.#',
+    '#.......................K....#',
+    '#......................###...#',
+    '#......................###...#',
+    '#..........XX..XX...J..###...#',
+    '#.......######################',
+    '#............................#',
+    '#............................#',
+    '#............................#',
+    '#............................#',
+    '#............................#',
+    '#.EEEEEE..SSSSSS.............#',
+    '##############################'] },
 ];
 
 function parseLevel(def) {
-  const lv = { def, solid: [], spawns: [], boxes: [], plates: [], gates: [], key: null, door: null, lift: null, relic: null };
+  const lv = { def, solid: [], spawns: [], boxes: [], plates: [], gates: [], key: null, door: null, lift: null, relic: null,
+    drums: [], hazards: [], cannons: [], mirrors: [], seals: [], ghosts: [], lantern: null, pans: [], dark: !!def.dark };
+  const pans = {};
   let lift = null;
   def.map.forEach((row, r) => {
     lv.solid[r] = [];
@@ -331,6 +460,19 @@ function parseLevel(def) {
       else if (ch === 'R') lv.relic = { x: c * T + 6, y: r * T + 18, w: 20, h: 18 };
       else if (ch === 'D') lv.door = { x: c * T, y: (r + 1) * T - 48, w: 32, h: 48 };
       else if (ch === 'B') lv.boxes.push({ x: c * T, y: r * T, w: 64, h: 64, heavy: true });
+      else if (ch === 'c') lv.boxes.push({ x: c * T + 1, y: r * T + 2, w: 30, h: 30, heavy: false, coffin: true });
+      else if (ch === 'J') lv.drums.push({ kind: 'drum', x: c * T, y: r * T + 18, w: 32, h: 14, active: true });
+      else if (ch === 'X') lv.hazards.push({ kind: 'spike', x: c * T + 3, y: r * T + 20, w: 26, h: 12, c, r });
+      else if (ch === 'F') lv.hazards.push({ kind: 'fire', x: c * T + 5, y: r * T + 8, w: 22, h: 24, c, r, cycle: def.fireCycle || 0, phase: (c % 2) * 0.5 });
+      else if (ch === '@') lv.cannons.push({ x: c * T, y: r * T, w: 32, h: 32, dir: (def.cannonDir || {})[c] || def.cannonDirAll || 1 });
+      else if (ch === 'f') lv.plates.push({ g: 'fuse', latch: false, x: c * T + 2, y: (r + 1) * T - 6, w: 28, h: 6, c, r });
+      else if (ch === 'h') lv.plates.push({ g: 'h', latch: false, timed: def.hourglass || 6, x: c * T + 2, y: (r + 1) * T - 6, w: 28, h: 6, c, r });
+      else if (ch === 'H') lv.gates.push({ g: 'h', c, r });
+      else if (ch === 'O') lv.lantern = { x: c * T + 6, y: r * T + 6 };
+      else if (ch === 'g') lv.ghosts.push({ c, r });
+      else if (ch === 'm' || ch === 'n') lv.mirrors.push({ x: c * T, y: (r + 1) * T - 44, w: 32, h: 44, pair: ch });
+      else if (ch >= '1' && ch <= '6') lv.seals.push({ c, r, slot: +ch - 1 });
+      else if (ch === '<' || ch === '>') { const k = ch === '<' ? 'L' : 'R'; if (!pans[k]) pans[k] = { c0: c, c1: c, r }; else pans[k].c1 = c; }
       else if (ch === 'E') { if (!lift) lift = { c0: c, c1: c, r }; else lift.c1 = c; }
       else if (ch === 'p' || ch === 'q' || ch === 'r') {
         const latch = (def.latch || []).includes(ch);
@@ -339,6 +481,7 @@ function parseLevel(def) {
       } else if (ch === 'P' || ch === 'Q' || ch === 'R') lv.gates.push({ g: ch.toLowerCase(), c, r });
     }
   });
+  if (pans.L && pans.R) lv.pans = ['L', 'R'].map(k => ({ side: k, x: pans[k].c0 * T, w: (pans[k].c1 - pans[k].c0 + 1) * T, h: 12, baseY: pans[k].r * T + 20, range: (def.panRange || 3) * T }));
   if (lift) lv.lift = { x: lift.c0 * T, w: (lift.c1 - lift.c0 + 1) * T, h: 16, baseY: lift.r * T + 16, topY: (def.liftTo || 5) * T };
   return lv;
 }
@@ -357,6 +500,11 @@ function makeWorld(li, roster, total) {
     door: lv.door ? { ...lv.door, open: !lv.key } : null,
     plates: lv.plates.map(p => ({ ...p, on: false })),
     gates: lv.gates.map(g => ({ ...g, closed: true })),
+    drums: lv.drums.map(d => ({ ...d })),
+    pans: lv.pans.map(pn => ({ kind: 'lift', pan: pn.side, x: pn.x, y: pn.baseY, w: pn.w, h: pn.h, baseY: pn.baseY, range: pn.range, rx: 0, ry: 0, active: true, n: 0 })),
+    cannons: lv.cannons.map(c => ({ ...c, loaded: null, fireT: 0 })),
+    lantern: lv.lantern ? { x: lv.lantern.x, y: lv.lantern.y, ox: lv.lantern.x, oy: lv.lantern.y, w: 20, h: 22, holder: null } : null,
+    fireOn: [], ghostOn: [], sealIds: [],
     groupOpen: {}, gateGrid: [], solids: [],
   };
   buildGateGrid(w);
@@ -388,27 +536,31 @@ function placeAtSpawn(w, p) {
 }
 function refreshSolids(w) {
   w.players.forEach(p => p.active = !p.entered);
-  w.solids = [...w.players, ...w.boxes];
+  w.solids = [...w.players, ...w.boxes, ...(w.drums || []), ...(w.pans || [])];
   if (w.lift) w.solids.push(w.lift);
 }
 function buildGateGrid(w) {
   const g = [];
   for (let r = 0; r < ROWS; r++) g[r] = new Array(COLS).fill(0);
   w.gates.forEach(gt => { if (gt.closed) g[gt.r][gt.c] = 1; });
+  w.lv.ghosts.forEach((gh, i) => { if (w.ghostOn && w.ghostOn[i]) g[gh.r][gh.c] = 1; });
+  w.lv.seals.forEach(sl => { g[sl.r][sl.c] = 10 + sl.slot; });
   w.gateGrid = g;
 }
-function tilesHit(w, x, y, ww, hh) {
+function tilesHit(w, x, y, ww, hh, e) {
   const c0 = Math.floor(x / T), c1 = Math.floor((x + ww - 1) / T), r0 = Math.floor(y / T), r1 = Math.floor((y + hh - 1) / T);
   for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
     if (c < 0 || c >= COLS || r < 0) return true;
     if (r >= ROWS) continue;
-    if (w.lv.solid[r][c] || w.gateGrid[r][c]) return true;
+    const gg = w.gateGrid[r][c];
+    if (w.lv.solid[r][c] || gg === 1) return true;
+    if (gg >= 10) { const n = w.players.length || 1, allowed = w.players[(gg - 10) % n]; if (!e || e !== allowed) return true; }
   }
   return false;
 }
 const ov = (ax, ay, aw, ah, b) => ax < b.x + b.w && ax + aw > b.x && ay < b.y + b.h && ay + ah > b.y;
 function solidAt(w, e, x, y) {
-  if (tilesHit(w, x, y, e.w, e.h)) return 'tile';
+  if (tilesHit(w, x, y, e.w, e.h, e)) return 'tile';
   for (const o of w.solids) {
     if (o === e || !o.active) continue;
     if (ov(x, y, e.w, e.h, o) && !ov(e.x, e.y, e.w, e.h, o)) return o; // things already overlapping may separate
@@ -416,12 +568,12 @@ function solidAt(w, e, x, y) {
   return null;
 }
 function solidAtStrict(w, e, x, y) {
-  if (tilesHit(w, x, y, e.w, e.h)) return 'tile';
+  if (tilesHit(w, x, y, e.w, e.h, e)) return 'tile';
   for (const o of w.solids) if (o !== e && o.active && ov(x, y, e.w, e.h, o)) return o;
   return null;
 }
 function ridersOf(w, e) {
-  return w.solids.filter(o => o !== e && o.active && o.kind !== 'lift' && o.y + o.h === e.y && o.x < e.x + e.w && o.x + o.w > e.x);
+  return w.solids.filter(o => o !== e && o.active && o.kind !== 'lift' && o.kind !== 'drum' && o.y + o.h === e.y && o.x < e.x + e.w && o.x + o.w > e.x);
 }
 function stepX(w, e, s, depth) {
   depth = depth || 0;
@@ -465,6 +617,8 @@ function stepWorld(w) {
   // plates, switches, gates
   for (const pl of w.plates) {
     const pressed = w.solids.some(s => s.active && s.kind !== 'lift' && ov(s.x, s.y, s.w, s.h, pl));
+    if (pl.timed) { if (pressed) { if (!pl.until || pl.until < w.time) ev('click', { x: pl.x + 14, y: pl.y }); pl.until = w.time + pl.timed; } pl.on = pl.until > w.time; pl.left = Math.max(0, (pl.until || 0) - w.time); continue; }
+    if (pl.g === 'fuse') { if (pressed && !pl.on) { pl.on = true; for (const c of w.cannons) if (c.loaded && c.fireT <= 0) c.fireT = 0.35; } else if (!pressed) pl.on = false; continue; }
     if (pl.latch) { if (pressed && !pl.on) { pl.on = true; ev('switch', { x: pl.x + 14, y: pl.y + 16 }); } }
     else if (pressed !== pl.on) { pl.on = pressed; if (pressed) ev('click', { x: pl.x + 14, y: pl.y }); }
   }
@@ -478,7 +632,26 @@ function stepWorld(w) {
     }
     if (g.closed !== want) { g.closed = want; if (g === w.gates[w.gates.length - 1]) ev(want ? 'gateclose' : 'gateopen', { x: g.c * T + 16, y: (g.r + 1) * T }); }
   }
+  // lantern: carried like the key; lights nearby ghost ledges
+  const LT = w.lantern;
+  if (LT) {
+    const h = LT.holder && w.players.find(p => p.id === LT.holder);
+    if (LT.holder && (!h || h.entered)) LT.holder = null;
+    if (h) { LT.x += (h.x + 3 - LT.x) * 0.4; LT.y += (h.y - 24 - LT.y) * 0.4; }
+    else for (const p of w.players) if (p.active && ov(p.x, p.y, p.w, p.h, LT)) { LT.holder = p.id; ev('key', { id: p.id, x: LT.x + 10, y: LT.y + 10 }); break; }
+    w.ghostOn = w.lv.ghosts.map(gh => { const dx = gh.c * T + 16 - (LT.x + 10), dy = gh.r * T + 16 - (LT.y + 11); return dx * dx + dy * dy < LANTERN_R * LANTERN_R; });
+  }
+  w.fireOn = w.lv.hazards.map(hz => hz.kind !== 'fire' || !hz.cycle || ((w.time / hz.cycle + hz.phase) % 1) < 0.55);
   buildGateGrid(w);
+
+  // counterweight scale: the side with more doctors sinks
+  if (w.pans.length === 2) {
+    const act = w.players.filter(p => p.active);
+    const count = pan => { const on = new Set(), sup = [pan]; let grew = true; while (grew) { grew = false; for (const o of [...act, ...w.boxes]) { if (on.has(o)) continue; if (sup.some(s => o.y + o.h === s.y && o.x < s.x + s.w && o.x + o.w > s.x)) { on.add(o); sup.push(o); grew = true; } } } let n = 0; on.forEach(o => n += o.kind === 'box' ? (o.heavy ? 2 : 1) : 1); return n; };
+    const [Lp, Rp] = w.pans; Lp.n = count(Lp); Rp.n = count(Rp);
+    const off = Math.max(-Lp.range, Math.min(Lp.range, (Lp.n - Rp.n) * T));
+    [[Lp, Lp.baseY + off], [Rp, Rp.baseY - off]].forEach(([pn, ty]) => { if (pn.y !== ty) moveY(w, pn, Math.sign(ty - pn.y) * Math.min(Math.abs(ty - pn.y), PAN_SPEED * DT)); });
+  }
 
   // lift
   const L = w.lift;
@@ -517,6 +690,35 @@ function stepWorld(w) {
   const ps = [...w.players].sort((a, b) => b.y - a.y);
   for (const p of ps) updatePlayer(w, p, ev);
 
+  // bell cannons: climb in with down, someone else steps on the fuse
+  for (const c of w.cannons) {
+    if (c.loaded && c.fireT > 0) {
+      c.fireT -= DT;
+      if (c.fireT <= 0) {
+        const p = w.players.find(q => q.id === c.loaded); c.loaded = null;
+        if (p) { p.entered = false; p.active = true; p.x = c.x + (c.dir > 0 ? 6 : 0); p.y = c.y - PH; p.vx = c.dir * CANNON_VX; p.vy = -CANNON_VY; p.launch = 0.9; ev('cannon', { id: p.id, x: c.x + 16, y: c.y + 8 }); }
+      }
+    }
+  }
+  for (const p of w.players) {
+    if (!p.dp || p.entered || !p.active) continue;
+    const c = w.cannons.find(c => !c.loaded && ov(p.x, p.y, p.w, p.h, c));
+    if (c) { c.loaded = p.id; p.entered = true; p.active = false; p.vx = p.vy = 0; p.inCannon = true; p.dp = false; ev('enter', { id: p.id, x: c.x + 16, y: c.y + 16 }); continue; }
+    const m = w.lv.mirrors.find(m => ov(p.x, p.y, p.w, p.h, m));
+    if (m) {
+      const twin = w.lv.mirrors.find(o => o !== m && o.pair !== m.pair);
+      if (twin && !solidAtStrict(w, p, twin.x + 3, twin.y + twin.h - PH)) { p.x = twin.x + 3; p.y = twin.y + twin.h - PH; p.vx = p.vy = 0; p.dp = false; ev('mirror', { id: p.id, x: p.x + 13, y: p.y + 13 }); }
+    }
+  }
+  w.lv.hazards.forEach((hz, i) => {
+    if (!w.fireOn[i]) return;
+    for (const p of w.players) if (p.active && ov(p.x, p.y, p.w, p.h, hz)) {
+      const ox = p.x + 13, oy = p.y + 13;
+      if (w.lantern && w.lantern.holder === p.id) { w.lantern.holder = null; w.lantern.x = w.lantern.ox; w.lantern.y = w.lantern.oy; }
+      placeAtSpawn(w, p); ev('respawn', { id: p.id, x: ox, y: oy }); const st = statOf(w, p.id); if (st) st.falls++;
+    }
+  });
+
   // key & door
   const K = w.key, D = w.door;
   if (K && !K.used) {
@@ -535,6 +737,7 @@ function stepWorld(w) {
   if (D) {
     for (const p of w.players) {
       if (!p.dp) continue;
+      if (p.inCannon) continue;
       if (p.entered) {
         const ex = D.x + 3, ey = D.y + D.h - PH;
         p.entered = false; p.active = true;
@@ -549,7 +752,8 @@ function stepWorld(w) {
   const RL = w.relic;
   if (RL && !RL.got) for (const p of w.players) if (p.active && ov(p.x, p.y, p.w, p.h, RL)) { RL.got = true; ev('relic', { id: p.id, li: w.li, x: RL.x + 10, y: RL.y + 9 }); const st = statOf(w, p.id); if (st) st.relics++; break; }
   refreshSolids(w);
-  if (w.players.length && w.players.every(p => p.entered)) { w.state = 'clear'; w.clearT = 0; ev('clear', { li: w.li }); }
+  w.players.forEach(p => { if (p.inCannon && !w.cannons.some(c => c.loaded === p.id)) p.inCannon = false; });
+  if (w.players.length && w.players.every(p => p.entered && !p.inCannon)) { w.state = 'clear'; w.clearT = 0; ev('clear', { li: w.li }); }
   w.time += DT; w.total += DT;
 }
 function statOf(w, id) {
@@ -576,16 +780,25 @@ function updatePlayer(w, p, ev) {
   const grounded = !!solidAt(w, p, p.x, p.y + 1);
   p.coyote = grounded ? 0.08 : p.coyote - DT;
   p.jbuf = p.jp ? 0.12 : p.jbuf - DT;
-  p.vx = approach(p.vx, dir * SPEED, (grounded ? ACC_G : ACC_A) * DT);
+  if (p.launch > 0) { p.launch -= DT; if (grounded && p.launch < 0.75) p.launch = 0; }
+  else p.vx = approach(p.vx, dir * SPEED, (grounded ? ACC_G : ACC_A) * DT);
   if (dir) p.face = dir;
+  const under = grounded ? solidAt(w, p, p.x, p.y + 1) : null;
+  if (p.jbuf > 0 && p.coyote > 0 && under && under.kind === 'drum') { p.vy = -DRUM_V; p.bounced = true; p.jbuf = 0; p.coyote = 0; ev('bounce', { id: p.id, x: p.x + 13, y: p.y + 26 }); }
   if (p.jbuf > 0 && p.coyote > 0) { p.vy = -JUMP; p.jbuf = 0; p.coyote = 0; ev('jump', { id: p.id, x: p.x + 13, y: p.y + 26 }); const st = statOf(w, p.id); if (st) st.jumps++; }
-  if (!p.inp.j && p.vy < -JUMP * 0.42) p.vy = -JUMP * 0.42;
+  if (p.vy >= 0) p.bounced = false;
+  if (!p.inp.j && !p.bounced && !(p.launch > 0) && p.vy < -JUMP * 0.42) p.vy = -JUMP * 0.42;
   p.vy = Math.min(p.vy + GRAV * DT, MAXFALL);
   moveX(w, p, p.vx * DT);
   const hit = moveY(w, p, p.vy * DT);
-  if (hit) { if (p.vy > 300) ev('land', { id: p.id, x: p.x + 13, y: p.y + 26 }); if (p.vy > 150 && hit.kind === 'player') { const st = statOf(w, hit.id); if (st) st.stoodOn++; } p.vy = 0; }
+  if (hit && hit.kind === 'drum' && p.vy > 250) {
+    // hold jump to bounce high; otherwise the bounces die down and you can stand on the drum
+    const v = p.inp.j ? DRUM_V : Math.min(DRUM_V, p.vy * 0.5);
+    if (v > 200) { p.vy = -v; p.bounced = true; ev('bounce', { id: p.id, x: p.x + 13, y: p.y + 26 }); } else p.vy = 0;
+  }
+  else if (hit) { if (p.launch > 0) { p.launch = 0; } if (p.vy > 300) ev('land', { id: p.id, x: p.x + 13, y: p.y + 26 }); if (p.vy > 150 && hit.kind === 'player') { const st = statOf(w, hit.id); if (st) st.stoodOn++; } p.vy = 0; }
   p.g = grounded ? 1 : 0;
-  if (p.y > H + 60) { placeAtSpawn(w, p); ev('respawn', { id: p.id, x: p.x + 13, y: p.y + 13 }); const st = statOf(w, p.id); if (st) st.falls++; }
+  if (p.y > H + 60) { if (w.lantern && w.lantern.holder === p.id) { w.lantern.holder = null; w.lantern.x = w.lantern.ox; w.lantern.y = w.lantern.oy; } placeAtSpawn(w, p); ev('respawn', { id: p.id, x: p.x + 13, y: p.y + 13 }); const st = statOf(w, p.id); if (st) st.falls++; }
 }
 
 function snapshot(w) {
@@ -599,6 +812,12 @@ function snapshot(w) {
     lf: w.lift ? { y: w.lift.y, a: w.lift.aboard, n: w.lift.need } : null,
     pl: w.plates.map(p => p.on ? 1 : 0),
     gs: w.gates.map(g => g.closed ? 1 : 0),
+    hg: w.plates.map(p => p.timed ? Math.round((p.left || 0) * 10) / 10 : 0),
+    pn: w.pans.map(pn => [pn.y, pn.n]),
+    cn: w.cannons.map(c => c.loaded ? 1 : 0),
+    lt: w.lantern ? { x: Math.round(w.lantern.x), y: Math.round(w.lantern.y), h: w.lantern.holder } : null,
+    fo: w.fireOn.map(b => b ? 1 : 0),
+    ic: w.players.filter(p => p.inCannon).map(p => p.id),
   };
 }
 
@@ -709,6 +928,9 @@ function sfx(e) {
     case 'gateclose': tone(140, 0, 0.3, 'sawtooth', 0.18, 70); break;
     case 'respawn': if (mine) tone(440, 0, 0.4, 'sine', 0.35, 110); break;
     case 'clear': bell(196, 0, 0.6); [392, 466, 587].forEach((f, i) => tone(f, 0.15 + i * 0.12, 0.6, 'triangle', 0.35)); break;
+    case 'bounce': tone(120, 0, 0.18, 'sine', mine ? 0.7 : 0.25, 260); break;
+    case 'cannon': tone(70, 0, 0.4, 'sawtooth', 0.5, 40); bell(330, 0.05, 0.25); break;
+    case 'mirror': [1046, 1318, 1568].forEach((f, i) => tone(f, i * 0.05, 0.3, 'sine', 0.3)); break;
     case 'relic': [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * 0.08, 0.5, 'sine', 0.5)); bell(392, 0.3, 0.3); break;
     case 'win': bell(147, 0, 0.6); bell(220, 0.6, 0.5); [294, 370, 440, 587].forEach((f, i) => tone(f, 1.1 + i * 0.15, 0.9, 'triangle', 0.4)); break;
   }
@@ -809,6 +1031,9 @@ function shake(n) { if (SETTINGS.shake) FX.shake = Math.max(FX.shake, n); }
 function fxEvent(e) {
   if (e.x === undefined) return;
   switch (e.type) {
+    case 'bounce': burst(e.x, e.y, 10, '233,220,191', 70, 0.4, 40, 2.2, true); break;
+    case 'cannon': burst(e.x, e.y, 30, '180,170,190', 130, 0.8, -20, 3); shake(5); break;
+    case 'mirror': burst(e.x, e.y, 18, '180,200,255', 90, 0.6, 0, 2); break;
     case 'jump': burst(e.x, e.y, 6, '200,190,215', 50, 0.35, 0, 2.2, true); break;
     case 'land': burst(e.x, e.y, 9, '200,190,215', 70, 0.4, 60, 2.6, true); break;
     case 'respawn': burst(e.x, e.y, 18, '170,120,255', 110, 0.7, -30, 2.4); break;
@@ -1178,6 +1403,102 @@ function drawGate(g, closed, t, isBottom) {
     ctx.globalAlpha = 0.28; ctx.strokeStyle = col; ctx.setLineDash([3, 4]); ctx.lineWidth = 1.5; ctx.strokeRect(x + 3, y + 1, T - 6, T - 2); ctx.setLineDash([]); ctx.globalAlpha = 1;
   }
 }
+function drawDrum(d, t) {
+  const { x, y } = d;
+  ctx.fillStyle = '#5c3b2d'; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(x + 2, y + 2, 28, 12, 2); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 1; ctx.beginPath();
+  for (let k = 0; k < 4; k++) { ctx.moveTo(x + 4 + k * 7, y + 3); ctx.lineTo(x + 8 + k * 7, y + 13); } ctx.stroke();
+  ctx.fillStyle = '#e9dcbf'; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(x + 16, y + 2, 15, 3.5, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#b9ad94'; ctx.beginPath(); ctx.ellipse(x + 16, y + 2, 6, 1.4, 0, 0, 7); ctx.fill();
+}
+function drawSpike(hz) {
+  const x = hz.c * T, y = (hz.r + 1) * T;
+  ctx.fillStyle = '#8c819a'; ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
+  for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(x + 1 + k * 7.5, y); ctx.lineTo(x + 4.75 + k * 7.5, y - 13); ctx.lineTo(x + 8.5 + k * 7.5, y); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  ctx.fillStyle = '#c94040'; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(x + 4.75 + k * 7.5, y - 11, 1.1, 0, 7); ctx.fill(); }
+}
+function drawFire(hz, on, t) {
+  const x = hz.c * T, y = (hz.r + 1) * T;
+  ctx.fillStyle = '#2a2230'; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x + 4, y - 10); ctx.lineTo(x + 28, y - 10); ctx.lineTo(x + 22, y); ctx.lineTo(x + 10, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+  if (!on) { ctx.fillStyle = 'rgba(255,120,60,.5)'; ctx.beginPath(); ctx.ellipse(x + 16, y - 11, 9, 2, 0, 0, 7); ctx.fill(); return; }
+  const fl = 1 + Math.sin(t * 15 + x) * 0.12;
+  const gl = ctx.createRadialGradient(x + 16, y - 18, 0, x + 16, y - 18, 34); gl.addColorStop(0, 'rgba(255,150,60,.45)'); gl.addColorStop(1, 'rgba(255,120,40,0)');
+  ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x + 16, y - 18, 34, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ff7a2e'; ctx.beginPath(); ctx.moveTo(x + 6, y - 10); ctx.quadraticCurveTo(x + 4, y - 24 * fl, x + 16, y - 34 * fl); ctx.quadraticCurveTo(x + 28, y - 24 * fl, x + 26, y - 10); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ffd36a'; ctx.beginPath(); ctx.moveTo(x + 11, y - 10); ctx.quadraticCurveTo(x + 10, y - 18, x + 16, y - 24 * fl); ctx.quadraticCurveTo(x + 22, y - 18, x + 21, y - 10); ctx.closePath(); ctx.fill();
+  if (Math.random() < 0.15) FX.parts.push({ x: x + 10 + Math.random() * 12, y: y - 26, vx: (Math.random() - 0.5) * 16, vy: -30 - Math.random() * 30, life: 0.8, max: 0.8, rgb: '255,170,70', g: -10, s: 1.4 });
+}
+function drawCannon(c, loaded, t) {
+  const { x, y, dir } = c;
+  ctx.save(); ctx.translate(x + 16, y + 20); ctx.scale(dir, 1);
+  ctx.fillStyle = '#4a2f25'; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(-6, 6, 6, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#c9a24a'; ctx.beginPath(); ctx.moveTo(-12, -2); ctx.lineTo(10, -14); ctx.quadraticCurveTo(17, -15, 16, -7); ctx.lineTo(-2, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#8a6418'; ctx.beginPath(); ctx.ellipse(13, -11, 3, 4.5, 0.9, 0, 7); ctx.fill();
+  ctx.fillStyle = '#5c3b2d'; ctx.beginPath(); ctx.arc(6, 6, 6, 0, 7); ctx.fill(); ctx.stroke();
+  if (loaded) { ctx.fillStyle = '#1b1422'; ctx.beginPath(); ctx.ellipse(13, -16, 5, 1.6, 0.9, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+function drawMirror(m, t) {
+  const { x, y, w, h } = m, col = m.pair === 'm' ? '#9fd8ff' : '#d8b0ff';
+  ctx.fillStyle = '#c9a24a'; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(x + w / 2, y + h / 2, w / 2 - 2, h / 2, 0, 0, 7); ctx.fill(); ctx.stroke();
+  const g = ctx.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, '#1b1328'); g.addColorStop(0.5 + Math.sin(t * 2) * 0.2, col); g.addColorStop(1, '#1b1328');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x + w / 2, y + h / 2, w / 2 - 6, h / 2 - 4, 0, 0, 7); ctx.fill();
+  if (Math.random() < 0.05) burst(x + w / 2 + (Math.random() - 0.5) * 16, y + h / 2 + (Math.random() - 0.5) * 30, 1, m.pair === 'm' ? '160,220,255' : '220,180,255', 8, 0.9, -10, 1.3);
+}
+function drawSeal(sl, color) {
+  const x = sl.c * T, y = sl.r * T;
+  ctx.globalAlpha = 0.85; ctx.fillStyle = shade(color, -0.45); ctx.fillRect(x + 2, y, T - 4, T); ctx.globalAlpha = 1;
+  ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.strokeRect(x + 3, y + 1, T - 6, T - 2);
+  ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x + 16, y + 16, 6, 0, 7); ctx.fill();
+  ctx.fillStyle = INK; ctx.font = `700 9px ${SERIF}`; ctx.textAlign = 'center'; ctx.fillText('✠', x + 16, y + 19.5);
+}
+function drawGhost(gh, lit, t) {
+  const x = gh.c * T, y = gh.r * T;
+  if (lit) { ctx.fillStyle = 'rgba(180,160,220,.9)'; ctx.fillRect(x, y, T, T); ctx.fillStyle = '#d8ccef'; ctx.fillRect(x, y, T, 5); ctx.strokeStyle = 'rgba(255,240,200,.5)'; ctx.strokeRect(x + 1, y + 1, T - 2, T - 2); }
+  else { ctx.strokeStyle = 'rgba(180,160,220,.18)'; ctx.setLineDash([3, 4]); ctx.strokeRect(x + 2, y + 2, T - 4, T - 4); ctx.setLineDash([]); }
+}
+function drawLantern(x, y, t) {
+  ctx.save(); ctx.translate(x + 10, y + 11);
+  const gl = ctx.createRadialGradient(0, 2, 0, 0, 2, 30); gl.addColorStop(0, 'rgba(255,210,120,.55)'); gl.addColorStop(1, 'rgba(255,190,90,0)');
+  ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, 2, 30, 0, 7); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(0, -9, 4, Math.PI, 0); ctx.stroke();
+  ctx.fillStyle = '#2a2230'; ctx.fillRect(-7, -8, 14, 3); ctx.fillRect(-6, 9, 12, 3);
+  ctx.fillStyle = '#ffd36a'; ctx.fillRect(-5, -5, 10, 14); ctx.strokeRect(-5, -5, 10, 14);
+  ctx.fillStyle = '#ff9a3c'; ctx.beginPath(); ctx.ellipse(0, 3, 2, 4 + Math.sin(t * 12) * 0.6, 0, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function drawPan(pn, n, t, side) {
+  ctx.strokeStyle = '#8c819a'; ctx.lineWidth = 1.5;
+  for (const cx of [pn.x + 8, pn.x + pn.w - 8]) for (let yy = 34; yy < pn.y; yy += 7) { ctx.beginPath(); if ((yy / 7) % 2 < 1) ctx.ellipse(cx, yy + 3, 2.2, 4, 0, 0, 7); else ctx.ellipse(cx, yy + 3, 0.8, 4, 0, 0, 7); ctx.stroke(); }
+  ctx.fillStyle = '#c9a24a'; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.roundRect(pn.x + 1, pn.y, pn.w - 2, 12, [2, 2, 8, 8]); ctx.fill(); ctx.stroke();
+  ctx.font = `700 12px ${SERIF}`; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = INK;
+  ctx.strokeText(`⚖ ${n}`, pn.x + pn.w / 2, pn.y + 28); ctx.fillStyle = PARCH; ctx.fillText(`⚖ ${n}`, pn.x + pn.w / 2, pn.y + 28);
+}
+function drawCoffin(b) {
+  const { x, y, w, h } = b;
+  ctx.fillStyle = '#5c3b2d'; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x + 6, y + 1); ctx.lineTo(x + w - 6, y + 1); ctx.lineTo(x + w - 1, y + 9); ctx.lineTo(x + w - 4, y + h - 1); ctx.lineTo(x + 4, y + h - 1); ctx.lineTo(x + 1, y + 9); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#c9a24a'; ctx.fillRect(x + w / 2 - 1, y + 6, 2, 16); ctx.fillRect(x + w / 2 - 6, y + 11, 12, 2);
+}
+const darkCv = document.createElement('canvas'); darkCv.width = W; darkCv.height = H; const darkCtx = darkCv.getContext('2d');
+function drawDarkness(s, lv, t) {
+  const g = darkCtx; g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(6,4,12,.94)'; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'destination-out';
+  const hole = (x, y, r) => { const gr = g.createRadialGradient(x, y, r * 0.35, x, y, r); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+  if (s.lt) hole(s.lt.x + 10, s.lt.y + 11, LANTERN_R + 20 + Math.sin(t * 9) * 3);
+  s.p.forEach(p => { if (!p.e) hole(p.x + 13, p.y + 8, 52); });
+  (tileLayer(s.L).candles || []).forEach(c => hole(c.x, c.y - 10, 60));
+  if (lv.door) hole(lv.door.x + 16, lv.door.y + 20, 46);
+  lv.hazards.forEach((hz, i) => { if (hz.kind === 'fire' && (!s.fo || s.fo[i])) hole(hz.x + 11, hz.y, 70); });
+  g.globalCompositeOperation = 'source-over';
+  ctx.drawImage(darkCv, 0, 0);
+}
 function renderSnap(s, roster, me, t) {
   drawSky(t);
   if (!s) return;
@@ -1186,10 +1507,20 @@ function renderSnap(s, roster, me, t) {
   drawFog(t);
   drawFlames(tl.candles, t);
   lv.gates.forEach((g, i) => drawGate(g, s.gs[i], t, !lv.gates.some(o => o.c === g.c && o.r === g.r + 1)));
-  lv.plates.forEach((pl, i) => drawPlate(pl, s.pl[i]));
+  lv.drums.forEach(d => drawDrum(d, t));
+  lv.hazards.forEach((hz, i) => hz.kind === 'spike' ? drawSpike(hz) : drawFire(hz, !s.fo || s.fo[i], t));
+  lv.mirrors.forEach(m => drawMirror(m, t));
+  const nP = Math.max(1, s.p.length);
+  lv.seals.forEach(sl => { const who = s.p[sl.slot % nP]; const r = who && (roster || []).find(x => x.id === who.id); drawSeal(sl, COLORS[r ? r.color : 0]); });
+  const litG = lv.ghosts.map(gh => s.lt && Math.hypot(gh.c * T + 16 - (s.lt.x + 10), gh.r * T + 16 - (s.lt.y + 11)) < LANTERN_R);
+  lv.ghosts.forEach((gh, i) => drawGhost(gh, litG[i], t));
+  lv.plates.forEach((pl, i) => { drawPlate(pl, s.pl[i]); if (pl.timed && s.hg && s.hg[i] > 0) { ctx.strokeStyle = GROUP_COLORS.h; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(pl.x + 14, pl.y - 14, 8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (s.hg[i] / pl.timed)); ctx.stroke(); } });
+  if (s.pn) lv.pans.forEach((pn, i) => drawPan({ x: pn.x, w: pn.w, y: s.pn[i][0] }, s.pn[i][1], t, pn.side));
+  lv.cannons.forEach((c, i) => drawCannon(c, s.cn && s.cn[i], t));
   if (s.lf) drawLift(lv, s.lf, t);
-  if (lv.door) drawDoor(lv.door, s.d, s.p.filter(p => p.e).length, s.p.length, t);
+  if (lv.door) drawDoor(lv.door, s.d, s.p.filter(p => p.e && !(s.ic || []).includes(p.id)).length, s.p.length, t);
   s.b.forEach((b, i) => {
+    if (lv.boxes[i] && lv.boxes[i].coffin) { drawCoffin({ x: b.x, y: b.y, w: 30, h: 30 }); return; }
     const prev = FX.crates[i];
     if (prev !== undefined && Math.abs(prev - b.x) > 0.2 && Math.random() < 0.35) burst(b.x + (b.x > prev ? 4 : 60), b.y + 62, 2, '170,160,180', 30, 0.45, -10, 2.2, true);
     FX.crates[i] = b.x; drawCrate(b);
@@ -1207,6 +1538,8 @@ function renderSnap(s, roster, me, t) {
     ctx.globalAlpha = 1;
   }
   if (s.k && !s.k.u) drawKey(s.k.x, s.k.y, t, !s.k.h);
+  if (s.lt) drawLantern(s.lt.x, s.lt.y, t);
+  if (lv.dark) drawDarkness(s, lv, t);
   const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, W * 0.65);
   vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(5,3,10,.45)');
   ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
