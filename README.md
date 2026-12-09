@@ -47,6 +47,7 @@ Thirty rooms in five wings. In every wing the 2nd, 4th and 6th rooms are long, t
 ## Extras
 
 - **Hidden relics:** every room hides a golden relic that one doctor alone can't reach. Find them all for bragging rights and new looks.
+- **Timer:** every room shows how long you've taken and a target time. Beat it for a gold candle 🕯 in the room list, which also keeps your best time. Turn on **Trial mode** in Settings and the room restarts when the candle burns out.
 - **Looks:** 5 masks and 5 hats, unlocked under 🎭 Appearance. Clearing the Crypt, the Belfry and the Ossuary each unlocks one; hidden relics unlock the rest.
 - **End-of-run awards:** Pillar of the Order, Strong Back, Relic Hunter, Keybearer, First Through the Door, Leap of Faith and Lost to the Void.
 - **Gothic music:** a slow organ, a low choir and a distant bell, all generated live in the browser.

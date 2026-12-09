@@ -377,6 +377,9 @@ if __name__ == '__main__':
         lines = ',\n'.join(f"    '{r}'" for r in room['map'])
         return f"  {{ name: {json.dumps(room['name'], ensure_ascii=False)}, hint: {json.dumps(room['hint'], ensure_ascii=False)}{extra}, map: [\n{lines}] }}"
     allr = HAND + ROOMS
+    # target times: generous enough for a group that knows the room, tight enough to chase a gold candle
+    PAR = [60, 90, 60, 90, 75, 90, 90, 165, 120, 165, 60, 165, 60, 135, 105, 105, 120, 150, 75, 105, 45, 75, 75, 150, 45, 75, 75, 105, 45, 225]
+    for r_, par_ in zip(allr, PAR): r_['par'] = par_
     s = s[:start] + 'const LEVELS = [\n' + ',\n'.join(js(r) for r in allr) + ',\n];\n' + s[end:]
     open(path, 'w').write(s)
     print('rooms written:', len(allr), 'long:', [i + 1 for i, r in enumerate(allr) if len(r['map'][0]) > 30])
