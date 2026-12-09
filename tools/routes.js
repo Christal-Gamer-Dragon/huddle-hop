@@ -180,3 +180,100 @@
     S.door('all'),
   ]; };
 })();
+(function () {
+  const S = BOT.S, { front, back, except, nearest } = BOT, R = window.ROUTES;
+  const keyHeld = W => W.key && (W.key.holder !== null || W.key.used);
+  function kit() {
+    const role = {}, done = new Set();
+    const as = name => () => (role[name] === undefined ? -1 : role[name]);
+    const set = (name, f) => S.wait(W => { role[name] = f(W); return true; });
+    function each(chooser, stepsFor) {
+      const out = [];
+      for (let k = 0; k < 6; k++) {
+        const nm = 'each' + k + '_' + Math.random();
+        out.push(S.wait(W => { const left = W.players.map((_, i) => i).filter(i => !done.has(i)); role[nm] = k < W.players.length && left.length ? chooser(W, left) : -1; if (role[nm] >= 0) done.add(role[nm]); return true; }));
+        stepsFor(as(nm), k).forEach(st => out.push(() => (role[nm] < 0 ? true : st())));
+      }
+      out.push(S.wait(() => { done.clear(); return true; }));
+      return out;
+    }
+    const closestTo = x => (W, left) => left.sort((a, b) => Math.abs(W.players[a].x - x) - Math.abs(W.players[b].x - x))[0];
+    return { role, as, set, each, closestTo };
+  }
+  const box = k => W => W.boxes[k];
+
+  // 13 · The Bone Yard
+  R[12] = () => { const k = kit(); return [
+    k.set('B', front(0)),
+    S.walk(k.as('B'), W => W.boxes[0].x - 27),
+    S.push(k.as('B'), 1, W => W.boxes[0].x >= 545),
+    S.walk(k.as('B'), W => W.boxes[0].x + 2),
+    k.set('A', W => nearest(500, [k.role.B])(W)),
+    S.walk(k.as('A'), W => W.boxes[0].x - 30), S.leap(k.as('A'), W => W.players[k.role.B].x, W => W.players[k.role.B].y, 4, 8),
+    S.climb(k.as('A'), 620, 384), S.climb(k.as('A'), 745, 384), S.wait(keyHeld),
+    S.door('all'),
+  ]; };
+  // 14 · Pallbearers
+  R[13] = () => { const k = kit(); return [
+    k.set('P', front(0)),
+    S.walk(k.as('P'), W => W.boxes[0].x - 28),
+    S.push(k.as('P'), 1, W => W.boxes[0].x >= 353),
+    S.wait(W => !W.gates[0].closed),
+    k.set('Q', W => nearest(549, [])(W)),
+    S.walk(k.as('Q'), 548),
+    S.push(k.as('Q'), 1, W => W.boxes[1].x >= 673),
+    S.door('all'),
+  ]; };
+  // 15 · Balance of Souls
+  R[14] = () => { const k = kit(); return [
+    k.set('P', front(0)),
+    S.walk(k.as('P'), 292),
+    S.push(k.as('P'), 1, W => W.boxes[1].x >= 445),
+    S.walk(k.as('P'), 577),
+    k.set('Q', back(0)),
+    S.walk(k.as('Q'), W => W.boxes[0].x - 27),
+    S.push(k.as('Q'), 1, W => W.boxes[0].x >= 410),
+    ...k.each(k.closestTo(577), (i, n) => [S.walk(i, 577), S.wait(W => W.pans[1].y <= 449), S.climb(i, 900 - n * 28, 384)]),
+    S.door('all'),
+  ]; };
+  // 16 · Coffin Steps
+  R[15] = () => { const k = kit(); return [
+    k.set('P', front(0)),
+    S.walk(k.as('P'), 197),
+    S.push(k.as('P'), 1, W => W.boxes[0].x >= 257),
+    S.climb(k.as('P'), 421, 512),
+    S.push(k.as('P'), 1, W => W.boxes[1].x >= 577),
+    k.set('B', W => k.role.P),
+    S.walk(k.as('B'), W => W.boxes[1].x + 2),
+    k.set('A', W => nearest(560, [k.role.B])(W)),
+    S.walk(k.as('A'), W => W.boxes[1].x - 30), S.leap(k.as('A'), W => W.players[k.role.B].x, W => W.players[k.role.B].y, 4, 8),
+    S.leap(k.as('A'), 486, 384, 4, 4), S.wait(keyHeld),
+    S.door('all'),
+  ]; };
+  // 17 · Tipping Point
+  R[16] = () => { const k = kit(); return [
+    S.walk('all', 229, { spread: 28 }),
+    S.push('all', 1, W => W.boxes[0].x >= 352),
+    k.set('P', front(0)),
+    S.walk(k.as('P'), 482),
+    S.push(k.as('P'), -1, W => W.boxes[1].x <= 417),
+    ...k.each(k.closestTo(545), (i, n) => [S.walk(i, 545), S.wait(W => W.pans[1].y <= 385), S.climb(i, 900 - n * 28, 320)]),
+    S.door('all'),
+  ]; };
+  // 18 · The Charnel House
+  R[17] = () => { const k = kit(); return [
+    k.set('P', front(0)),
+    S.walk(k.as('P'), W => W.boxes[0].x - 28),
+    S.push(k.as('P'), 1, W => W.boxes[0].x >= 353),
+    S.wait(W => !W.gates[0].closed),
+    k.set('Q', W => nearest(517, [])(W)),
+    S.walk(k.as('Q'), 516),
+    S.push(k.as('Q'), 1, W => W.boxes[1].x >= 641),
+    k.set('B', W => k.role.Q),
+    S.walk(k.as('B'), W => W.boxes[1].x + 2),
+    k.set('A', W => nearest(600, [k.role.B])(W)),
+    S.walk(k.as('A'), W => W.boxes[1].x - 30), S.leap(k.as('A'), W => W.players[k.role.B].x, W => W.players[k.role.B].y, 4, 8),
+    S.climb(k.as('A'), 700, 384), S.climb(k.as('A'), 805, 384), S.wait(keyHeld),
+    S.door('all'),
+  ]; };
+})();

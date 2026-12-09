@@ -18,7 +18,11 @@
     const p = P(i); if (p.entered) return true;
     const m = mem[key + ':' + i] || (mem[key + ':' + i] = { lx: p.x, st: 0, jt: 0, ok: 0 });
     const dx = tx - p.x;
-    if (m.jt > 0) { m.jt--; if (m.jt > 3) inp[i].j = 1; }
+    // a hop releases jump for a few frames first, so the press always registers
+    if (m.jt > 0) { m.jt--; if (m.jt > 3 && m.jt < 27) inp[i].j = 1; }
+    // bouncing on a drum toward somewhere else: hold jump for full height, like the hint says
+    const onDrum = W.drums.some(d => p.x + p.w > d.x && p.x < d.x + d.w && p.y + p.h <= d.y + 2 && p.y + p.h > d.y - 240);
+    if (onDrum && Math.abs(tx - p.x) > tol + 6) inp[i].j = 1;
     if (Math.abs(dx) <= tol) { m.st = 0; if (ground(i)) { m.ok++; return m.ok > 3; } return false; }
     m.ok = 0;
     const near = Math.abs(dx) < 14 && Math.abs(p.vx) > 70 && Math.sign(p.vx) === Math.sign(dx);
@@ -26,12 +30,18 @@
     // only count as stuck when pushing on and far from the target
     if (!near && Math.abs(dx) > 10 && Math.abs(p.x - m.lx) < 0.4) m.st++; else m.st = 0;
     m.lx = p.x;
-    if (!noHop && m.jt === 0 && m.st > 5 && ground(i)) { m.jt = 26; m.st = 0; inp[i].j = 1; }
+    if (!noHop && m.jt === 0 && m.st > 5 && ground(i)) { m.jt = 30; m.st = 0; }
+    // walking (not pushing) into a coffin: hop over it instead of shoving it along
+    if (!noHop && m.jt === 0 && ground(i) && Math.abs(dx) > 20) {
+      const d = Math.sign(dx);
+      const touching = W.boxes.some(b => !b.heavy && p.y < b.y + b.h && p.y + p.h > b.y && (d > 0 ? b.x - (p.x + p.w) : p.x - (b.x + b.w)) >= -1 && (d > 0 ? b.x - (p.x + p.w) : p.x - (b.x + b.w)) <= 3);
+      if (touching) m.jt = 30;
+    }
     // look ahead: jump over gaps and hazards when the target is beyond them
-    if (!noHop && m.jt === 0 && ground(i) && Math.abs(dx) > 24) {
+    if (!noHop && m.jt < 4 && ground(i) && Math.abs(dx) > 24) {
       const d = Math.sign(dx), px = d > 0 ? p.x + p.w + 3 : p.x - 4, fy = p.y + p.h;
       const support = tilesHit(W, px, fy, 1, 40, p) || W.solids.some(o => o !== p && o.active && ov(px, fy, 1, 40, o));
-      const hz = W.lv.hazards.some((h, k) => W.fireOn[k] !== false && ov(px - (d > 0 ? 0 : 8), p.y, 9, p.h + 20, h));
+      const hz = W.lv.hazards.some((h, k) => W.fireOn[k] !== false && ov(px - (d > 0 ? 0 : 14), p.y, 15, p.h + 20, h));
       let jump = hz;
       if (!support && !hz) {
         // step off unless the landing below is deadly (spikes, fire or a bottomless drop)
@@ -39,7 +49,7 @@
         for (; y < H; y += 8) if (tilesHit(W, px, y, 1, 8, p) || W.solids.some(o => o !== p && o.active && ov(px, y, 1, 8, o))) { landed = true; break; }
         jump = !landed || W.lv.hazards.some((h, k) => W.fireOn[k] !== false && ov(px - 20, y - 30, 40, 40, h));
       }
-      if (jump) { m.jt = 26; inp[i].j = 1; }
+      if (jump) { m.jt = 27; }
     }
     return false;
   }
@@ -50,6 +60,7 @@
       let plan = null;
       return () => {
         if (!plan) {
+          if (typeof x === 'function') x = x(W);
           // keep the crew's left-to-right order so nobody has to climb over anybody
           const ids = sel(s), targets = ids.map((_, k) => x + dir * k * spread).sort((a, b) => a - b);
           const byX = ids.slice().sort((a, b) => P(a).x - P(b).x);
@@ -81,7 +92,7 @@
     leap(iR, x, feetY, tol, delay) {
       const key = 'l' + Math.random(); let i, t = 0;
       return () => {
-        if (i === undefined) i = one(iR);
+        if (i === undefined) { i = one(iR); if (typeof x === 'function') x = x(W); if (typeof feetY === 'function') feetY = feetY(W); }
         if (i < 0 || i >= N()) return true;
         const p = P(i);
         // wait until standing (e.g. settled on a drum), then jump toward x

@@ -92,6 +92,62 @@ put(g, 27, 4, 'R')
 spawns(g, 10, 15)
 add('Belfry Summit', 'The lift waits for everyone. Then bounce to the summit.', g, liftTo=9)
 
+# ================= THE OSSUARY =================
+# ---------------- 13 · The Bone Yard ----------------
+g = room()
+fill(g, 18, 28, 12, 15); put(g, 23, 11, 'K')             # key ledge, 4 tiles: a stack alone falls short
+put(g, 10, 15, 'c'); put(g, 1, 15, 'D'); put(g, 27, 7, 'R')
+spawns(g, 2, 15)
+add('The Bone Yard', 'A coffin is one tile tall. Push it to the ledge, stand on it, and climb a friend from there.', g)
+
+# ---------------- 14 · Pallbearers ----------------
+g = room()
+put(g, 8, 15, 'c'); put(g, 11, 15, 'p'); fill(g, 12, 12, 14, 15)          # coffin, stone, low wall
+fill(g, 15, 15, 1, 8); fill(g, 15, 15, 9, 15, 'P')                        # gate 1
+put(g, 18, 15, 'c'); put(g, 21, 15, 'q'); fill(g, 22, 22, 14, 15)        # coffin, stone, low wall
+fill(g, 25, 25, 1, 8); fill(g, 25, 25, 9, 15, 'Q')                        # gate 2
+put(g, 27, 15, 'D'); put(g, 19, 11, 'R')
+spawns(g, 1, 15)
+add('Pallbearers', 'Coffins can hold a stone down for you. Push each one against the low wall.', g)
+
+# ---------------- 15 · Balance of Souls ----------------
+g = room()
+put(g, 7, 15, 'c'); put(g, 10, 15, 'c')
+for c in range(12, 15): put(g, c, 16, '<')                                 # weigh pan
+for c in range(17, 20): put(g, c, 16, '>')                                 # lifting pan
+fill(g, 20, 28, 12, 15); put(g, 26, 11, 'D'); put(g, 24, 7, 'R')
+spawns(g, 1, 15)
+add('Balance of Souls', 'The right pan lifts one doctor while the left pan is heavier. Coffins count.', g)
+
+# ---------------- 16 · Coffin Steps ----------------
+g = room()
+fill(g, 9, 10, 13, 15); fill(g, 19, 20, 13, 15)                           # two walls, 3 tiles
+put(g, 7, 15, 'c'); put(g, 14, 15, 'c')
+fill(g, 15, 16, 12, 12); put(g, 15, 11, 'K')                              # key perch over the middle
+put(g, 27, 15, 'D'); put(g, 24, 11, 'R')
+spawns(g, 1, 15)
+add('Coffin Steps', 'Push a coffin against each wall to make a step. The key needs a coffin and a friend.', g)
+
+# ---------------- 17 · Tipping Point ----------------
+g = room()
+put(g, 8, 14, 'B')
+for c in range(11, 14): put(g, c, 16, '<')
+put(g, 14, 15, 'c')
+for c in range(16, 19): put(g, c, 16, '>')
+fill(g, 19, 28, 10, 15); put(g, 26, 9, 'D'); put(g, 24, 5, 'R')
+spawns(g, 1, 15)
+add('Tipping Point', 'Only the reliquary and a coffin together tip the scale far enough.', g, panRange=4)
+
+# ---------------- 18 · The Charnel House ----------------
+g = room()
+put(g, 8, 15, 'c'); put(g, 11, 15, 'p'); fill(g, 12, 12, 14, 15)
+fill(g, 14, 14, 1, 8); fill(g, 14, 14, 9, 15, 'P')
+put(g, 17, 15, 'c')
+fill(g, 21, 28, 12, 15); put(g, 25, 11, 'K')
+put(g, 18, 15, 'D'); put(g, 26, 7, 'R')
+spawns(g, 1, 15)
+add('The Charnel House', 'A coffin for the stone, a coffin for the climb.', g)
+
 if __name__ == '__main__':
     path = '/home/claude/huddle-hop/index.html'
     s = open(path).read()
