@@ -146,11 +146,15 @@ const PEER_PREFIX = 'huddlehop-v1-';
 // so a relay passes the game data between them. Paste the credentials URL from the
 // Metered Open Relay dashboard here (it ends in ?apiKey=...).
 const TURN_CREDENTIALS_URL = '';
+// Metered relay login for this game (free tier). Only used when a direct link is blocked.
+const TURN_USER = '0dafa405f0da1ac1696c3f18', TURN_PASS = 'hP8VvvOEp9o6DafR';
+const RELAY_ICE = TURN_USER ? ['turn:global.relay.metered.ca:80', 'turn:global.relay.metered.ca:80?transport=tcp', 'turn:global.relay.metered.ca:443', 'turns:global.relay.metered.ca:443?transport=tcp']
+  .map(u => ({ urls: u, username: TURN_USER, credential: TURN_PASS })) : [];
 const BASE_ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:stun.relay.metered.ca:80' }];
 let iceCache = null;
 async function iceServers() {
   if (iceCache) return iceCache;
-  let list = BASE_ICE.slice();
+  let list = BASE_ICE.concat(RELAY_ICE);
   if (TURN_CREDENTIALS_URL) {
     try { const r = await fetch(TURN_CREDENTIALS_URL); if (r.ok) { const j = await r.json(); if (Array.isArray(j)) list = list.concat(j); } } catch (e) {}
   }
