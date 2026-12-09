@@ -1,6 +1,8 @@
-# Huddle Hop
+# Plague & Pillar
 
 A gothic online co-op puzzle platformer for 2–6 plague doctors. Climb on each other's hats, push an iron-bound reliquary together, ride a chain lift that only rises when the whole order is aboard, and get everyone through the chapel door before dawn.
+
+![Plague & Pillar title screen](docs/title.png)
 
 ![Plague doctors riding the bell tower lift](docs/bell-tower.png)
 
