@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cinzel+Decorative:wght@700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
 <title>Huddle Hop: a gothic co-op for plague doctors</title>
-<meta name="description" content="A gothic online co-op puzzle platformer for 2 to 4 plague doctors. Stack, push and ride together through a moonlit cathedral.">
+<meta name="description" content="A gothic online co-op puzzle platformer for 2 to 6 plague doctors. Stack, push and ride together through a moonlit cathedral.">
 <style>
   :root{--ink:#120d18;--paper:#e9dcbf;--paper2:#d9c8a2;--accent:#8e1f2b;--accent2:#1f5c63;--muted:#6a5a4a;--gold:#c9a24a}
   *{box-sizing:border-box}
@@ -80,7 +80,7 @@
     <div class="card">
       <div class="sigil">✠ ✠ ✠</div>
       <h1 id="logo">Huddle Hop</h1>
-      <p class="tag">A gothic co-op for 2–4 plague doctors</p>
+      <p class="tag">A gothic co-op for 2–6 plague doctors</p>
       <div class="row"><label for="in-name">Name</label><input id="in-name" maxlength="12" autocomplete="off"></div>
       <div class="colors" id="colors"></div>
       <div class="row" style="margin-top:16px"><button id="btn-host">Host a coven</button><span class="or">or</span><input id="in-code" maxlength="4" placeholder="CODE" autocomplete="off"><button id="btn-join" class="blue">Join</button></div>
@@ -140,7 +140,7 @@ const T = 32, COLS = 30, ROWS = 17, W = COLS * T, H = ROWS * T;
 const PW = 26, PH = 26;
 const GRAV = 1800, JUMP = 560, SPEED = 190, ACC_G = 2600, ACC_A = 1700, MAXFALL = 900;
 const PUSH_SPEED = 80, LIFT_SPEED = 75, DT = 1 / 60;
-const MAX_PLAYERS = 4;
+const MAX_PLAYERS = 6;
 const PEER_PREFIX = 'huddlehop-v1-';
 const PARAMS = new URLSearchParams(location.search);
 const NET_MODE = PARAMS.get('net') === 'bc' ? 'bc' : 'peer'; // 'bc' = BroadcastChannel, used for local testing
@@ -169,7 +169,7 @@ const LEVELS = [
     '#....................K.......#',
     '#.................############',
     '#.................############',
-    '#..D...SSSS.......############',
+    '#..D...SSSSSS.....############',
     '##############################'] },
   { name: 'The Portcullis', hint: 'The pressure stones hold the portcullis only while someone stands upon them. Take turns.', map: [
     '##############################',
@@ -187,7 +187,7 @@ const LEVELS = [
     '#..............P.........K...#',
     '#..............P........######',
     '#..............P........######',
-    '#.SSSS.....p...P...p.D..######',
+    '#.SSSSSS...p...P...p.D..######',
     '##############################'] },
   { name: 'The Reliquary', hint: 'This iron-bound reliquary is heavy. Every doctor must push together.', map: [
     '##############################',
@@ -205,7 +205,7 @@ const LEVELS = [
     '#.....................########',
     '#.....................########',
     '#........B............########',
-    '#D..SSSS..............########',
+    '#DSSSSSS..............########',
     '##############################'] },
   { name: 'The Bell Tower', hint: 'The chain lift rises only when the whole order is aboard.', liftTo: 5, map: [
     '##############################',
@@ -223,7 +223,7 @@ const LEVELS = [
     '#...................K........#',
     '#.................############',
     '#.................############',
-    '#.EEEEEE..SSSS....############',
+    '#.EEEEEE..SSSSSS..############',
     '##############################'] },
   { name: 'Cathedral of Ash', hint: 'Use all you have learned. The lever stays thrown once pulled.', latch: ['q'], map: [
     '##############################',
@@ -240,8 +240,8 @@ const LEVELS = [
     '#.....................q...Q..#',
     '#...........K.......####..Q..#',
     '#..........###......####..Q..#',
-    '#.....B.............####..Q..#',
-    '#SSSS...............####..Q.D#',
+    '#.......B...........####..Q..#',
+    '#SSSSSS.............####..Q.D#',
     '##############################'] },
 ];
 
@@ -1143,7 +1143,7 @@ function clientOnData(d, ok) {
   if (!d || typeof d !== 'object') return;
   G.lastHeard = performance.now();
   if (d.t === 'welcome') { ok(); G.me = d.id; G.roster = d.roster; $('code-big').textContent = G.code; $('lobby-title').textContent = 'Joined room'; renderRoster(); show('lobby'); }
-  else if (d.t === 'full') { ok(); leave(true); menuErr('That room is full (4 players max).'); }
+  else if (d.t === 'full') { ok(); leave(true); menuErr('That coven is full (6 doctors max).'); }
   else if (d.t === 'roster') { G.roster = d.roster; renderRoster(); }
   else if (d.t === 'toast') toast(d.msg);
   else if (d.t === 's') {

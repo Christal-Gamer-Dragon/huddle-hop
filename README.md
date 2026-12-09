@@ -1,6 +1,6 @@
 # Huddle Hop
 
-A gothic online co-op puzzle platformer for 2–4 plague doctors. Climb on each other's hats, push an iron-bound reliquary together, ride a chain lift that only rises when the whole order is aboard, and get everyone through the chapel door before dawn.
+A gothic online co-op puzzle platformer for 2–6 plague doctors. Climb on each other's hats, push an iron-bound reliquary together, ride a chain lift that only rises when the whole order is aboard, and get everyone through the chapel door before dawn.
 
 ![Plague doctors riding the bell tower lift](docs/bell-tower.png)
 
@@ -10,7 +10,7 @@ A gothic online co-op puzzle platformer for 2–4 plague doctors. Climb on each 
 
 1. One person opens the game and taps **Host a coven**. A 4-letter room code appears.
 2. Tap **Copy invite link** (or **Share…** on a phone) and send it to your friends.
-3. Friends open the link and tap **Join**. Up to 4 players can join a room.
+3. Friends open the link and tap **Join**. Up to 6 players can join a room.
 4. The host taps **Begin the night**.
 
 Everyone plays on their own phone or computer. The host's game runs the world, so the host should keep the game tab open and in front.
