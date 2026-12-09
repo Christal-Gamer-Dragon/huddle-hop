@@ -142,6 +142,20 @@ const GRAV = 1800, JUMP = 560, SPEED = 190, ACC_G = 2600, ACC_A = 1700, MAXFALL 
 const PUSH_SPEED = 80, LIFT_SPEED = 75, DT = 1 / 60;
 const MAX_PLAYERS = 6;
 const PEER_PREFIX = 'huddlehop-v1-';
+// Relay (TURN) server. Players on different home networks often can't connect directly,
+// so a relay passes the game data between them. Paste the credentials URL from the
+// Metered Open Relay dashboard here (it ends in ?apiKey=...).
+const TURN_CREDENTIALS_URL = '';
+const BASE_ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:stun.relay.metered.ca:80' }];
+let iceCache = null;
+async function iceServers() {
+  if (iceCache) return iceCache;
+  let list = BASE_ICE.slice();
+  if (TURN_CREDENTIALS_URL) {
+    try { const r = await fetch(TURN_CREDENTIALS_URL); if (r.ok) { const j = await r.json(); if (Array.isArray(j)) list = list.concat(j); } } catch (e) {}
+  }
+  return (iceCache = list);
+}
 const PARAMS = new URLSearchParams(location.search);
 const NET_MODE = PARAMS.get('net') === 'bc' ? 'bc' : 'peer'; // 'bc' = BroadcastChannel, used for local testing
 
@@ -929,7 +943,7 @@ async function hostTransport(code, h) {
     return { send: (cid, d) => ch.postMessage({ to: cid, d }), broadcast: d => clients.forEach(cid => ch.postMessage({ to: cid, d })), kick: cid => { ch.postMessage({ to: cid, k: 'close' }); clients.delete(cid); }, close: () => { clients.forEach(cid => ch.postMessage({ to: cid, k: 'close' })); ch.close(); } };
   }
   await loadPeerJS();
-  const peer = new Peer(PEER_PREFIX + code, { debug: 0 });
+  const peer = new Peer(PEER_PREFIX + code, { debug: 0, config: { iceServers: await iceServers() } });
   const conns = new Map();
   peer.on('open', () => h.onOpen());
   peer.on('connection', conn => {
@@ -956,7 +970,7 @@ async function clientTransport(code, h) {
     return { send: d => ch.postMessage({ to: 'host', from: id, d }), close: () => { ch.postMessage({ to: 'host', from: id, k: 'close' }); ch.close(); } };
   }
   await loadPeerJS();
-  const peer = new Peer({ debug: 0 });
+  const peer = new Peer({ debug: 0, config: { iceServers: await iceServers() } });
   let conn = null;
   peer.on('open', () => {
     conn = peer.connect(PEER_PREFIX + code, { reliable: true });
@@ -964,6 +978,7 @@ async function clientTransport(code, h) {
     conn.on('data', d => h.onData(d));
     conn.on('close', () => h.onClose());
     conn.on('error', () => {});
+    conn.on('iceStateChanged', st => { if (st === 'failed') h.onError({ type: 'ice-failed' }); });
   });
   peer.on('error', e => h.onError(e));
   return { send: d => { if (conn && conn.open) conn.send(d); }, close: () => peer.destroy() };
@@ -1124,7 +1139,7 @@ async function startClient(code) {
   menuErr(''); $('btn-join').disabled = true; $('btn-join').textContent = '…';
   G.role = 'client'; G.code = code; G.me = null; G.buf = []; G.snap = null;
   const reset = () => { $('btn-join').disabled = false; $('btn-join').textContent = 'Join'; };
-  const timeout = setTimeout(() => { if (!G.me) { menuErr('Couldn’t reach that room. Check the code and try again.'); leave(true); reset(); } }, 15000);
+  const timeout = setTimeout(() => { if (!G.me) { menuErr('Couldn’t connect. If the code is right, your networks are blocking a direct link between you.'); leave(true); reset(); } }, 20000);
   try {
     G.net = await clientTransport(code, {
       onOpen: () => G.net && G.net.send({ t: 'hello', name: cleanName(profile.name), color: profile.color }),
@@ -1133,6 +1148,7 @@ async function startClient(code) {
       onError: e => {
         clearTimeout(timeout); reset();
         if (e && e.type === 'peer-unavailable') menuErr(`No room called ${code}. Check the code?`);
+        else if (e && e.type === 'ice-failed') menuErr('Found the room, but your networks blocked a direct link. The game needs a relay server for this.');
         else menuErr('Connection problem: ' + (e && (e.type || e.message) || 'unknown'));
         if (G.screen !== 'menu' || !G.me) leave(true);
       },
