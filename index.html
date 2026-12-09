@@ -1292,19 +1292,20 @@ const roomOpen = li => li <= furthestRoom() || PROGRESS.cleared.includes(li);
 function continueRoom() { for (let i = 0; i < LEVELS.length; i++) if (!PROGRESS.cleared.includes(i)) return Math.min(i, furthestRoom()); return 0; }
 function saveProgress() { try { localStorage.setItem('hh-progress', JSON.stringify(PROGRESS)); } catch (e) {} }
 const UNLOCKS = {
-  mask: { classic: null, crow: 'run', bone: 'relic1', gilded: 'relic3', ebony: 'relic5' },
-  hat: { brim: null, tricorn: 'run', tophat: 'run', hood: 'relic2', plume: 'relic4' },
+  mask: { classic: null, crow: 'wing1', bone: 'relic1', gilded: 'relic3', ebony: 'relic5' },
+  hat: { brim: null, tricorn: 'wing2', tophat: 'wing3', hood: 'relic2', plume: 'relic4' },
 };
+const WING_NAMES = ['the Crypt', 'the Belfry', 'the Ossuary', 'the Armory', 'the Catacombs'];
 const TOTAL_RELICS = PARSED.filter(l => l.relic).length;
 function isUnlocked(kind, key) {
   const r = UNLOCKS[kind][key];
   if (!r) return true;
-  if (r === 'run') return PROGRESS.runs > 0;
+  if (r.startsWith('wing')) return PROGRESS.runs > 0 || PROGRESS.cleared.includes(+r.slice(4) * 6 - 1);
   return PROGRESS.relics.length >= +r.slice(5);
 }
 function unlockHint(kind, key) {
   const r = UNLOCKS[kind][key];
-  if (r === 'run') return 'Finish a full run to unlock';
+  if (r.startsWith('wing')) return `Clear ${WING_NAMES[+r.slice(4) - 1]} (room ${+r.slice(4) * 6}) to unlock`;
   const n = +r.slice(5); return `Find ${n} hidden relic${n > 1 ? 's' : ''} to unlock`;
 }
 function unlockedCount() { let n = 0; for (const k in UNLOCKS) for (const v in UNLOCKS[k]) if (isUnlocked(k, v)) n++; return n; }
@@ -1425,7 +1426,10 @@ function handleEvents(evs) {
       const before = unlockedCount(); PROGRESS.relics.push(e.li); saveProgress();
       toast(`Relic found! (${PROGRESS.relics.length}/${TOTAL_RELICS})` + (unlockedCount() > before ? ' New look unlocked 🎭' : ''));
     } else if (e.type === 'relic') toast('Relic found!');
-    if (e.type === 'clear' && e.li !== undefined && !PROGRESS.cleared.includes(e.li)) { PROGRESS.cleared.push(e.li); saveProgress(); }
+    if (e.type === 'clear' && e.li !== undefined && !PROGRESS.cleared.includes(e.li)) {
+      const before = unlockedCount(); PROGRESS.cleared.push(e.li); saveProgress();
+      if (unlockedCount() > before) setTimeout(() => toast('New look unlocked 🎭 Open Appearance to wear it'), 1200);
+    }
     if (e.type === 'win') { const before = unlockedCount(); PROGRESS.runs++; saveProgress(); if (unlockedCount() > before) setTimeout(() => toast('New looks unlocked! Open 🎭 Appearance'), 2500); }
   }
 }
