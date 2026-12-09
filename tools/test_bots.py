@@ -3,14 +3,14 @@ from playwright.sync_api import sync_playwright
 
 ROOMS = [int(x) for x in sys.argv[1].split(',')] if len(sys.argv) > 1 else None
 SIZES = [2, 3, 4, 6]
-srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8775'], cwd='.', stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8775'], cwd='/home/claude/huddle-hop', stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1)
 fails = 0; total = 0
 with sync_playwright() as pw:
     b = pw.chromium.launch(); page = b.new_page()
     errs = []; page.on('pageerror', lambda e: errs.append(str(e)))
     page.goto('http://localhost:8775/index.html'); page.wait_for_timeout(400)
-    page.add_script_tag(path='tools/bot.js'); page.add_script_tag(path='tools/routes.js')
+    page.add_script_tag(path='/home/claude/tests/bot.js'); page.add_script_tag(path='/home/claude/tests/routes.js')
     nrooms = page.evaluate('HH.LEVELS.length')
     for li in (ROOMS if ROOMS is not None else range(nrooms)):
         if not page.evaluate(f'!!ROUTES[{li}]'):

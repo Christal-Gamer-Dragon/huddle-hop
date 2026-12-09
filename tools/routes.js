@@ -539,3 +539,226 @@
     S.door('all'),
   ]; };
 })();
+(function () {
+  const S = BOT.S, { front, back, except, nearest } = BOT, R = window.ROUTES;
+  const keyHeld = W => W.key && (W.key.holder !== null || W.key.used);
+  const box = c => W => W.boxes.find(b => Math.abs(b.ox - c * 32) < 4);
+  const bx = c => W => box(c)(W).x;
+  function kit() {
+    const role = {}, done = new Set();
+    const as = name => () => (role[name] === undefined ? -1 : role[name]);
+    const set = (name, f) => S.wait(W => { role[name] = f(W); return true; });
+    function each(chooser, stepsFor) {
+      const out = [];
+      for (let k = 0; k < 6; k++) {
+        const nm = 'each' + k + '_' + Math.random();
+        out.push(S.wait(W => { const left = W.players.map((_, i) => i).filter(i => !done.has(i)); role[nm] = k < W.players.length && left.length ? chooser(W, left) : -1; if (role[nm] >= 0) done.add(role[nm]); return true; }));
+        stepsFor(as(nm), k).forEach(st => out.push(() => (role[nm] < 0 ? true : st())));
+      }
+      out.push(S.wait(() => { done.clear(); return true; }));
+      return out;
+    }
+    const closestTo = x => (W, left) => left.sort((a, b) => Math.abs(W.players[a].x - x) - Math.abs(W.players[b].x - x))[0];
+    return { role, as, set, each, closestTo };
+  }
+  const gateOpen = g => W => W.gates.filter(x => x.g === g).every(x => !x.closed);
+  // 14 · Pallbearers: two coffins on two stones, then two more coffins on the weigh pan and ride the scale one by one.
+  R[13] = () => { const k = kit(); return [
+    k.set('P', front(0)),
+    S.walk(k.as('P'), W => bx(8)(W) - 28), S.push(k.as('P'), 1, W => bx(8)(W) >= 353), S.wait(gateOpen('p')),
+    k.set('Q', W => nearest(549, [])(W)),
+    S.walk(k.as('Q'), 548), S.push(k.as('Q'), 1, W => bx(18)(W) >= 673),
+    S.walkList("all", [955, 983, 1011, 1039, 1067, 1095]),
+    k.set('P', front(0)),
+    S.walk(k.as('P'), W => bx(40)(W) - 28), S.push(k.as('P'), 1, W => bx(40)(W) >= 1441),
+    S.walk(k.as('P'), W => bx(36)(W) - 28), S.push(k.as('P'), 1, W => bx(36)(W) >= 1405),
+    S.walkList('all', [1180, 1208, 1236, 1264, 1292, 1320]),
+    ...k.each(k.closestTo(1540), (i, n) => [S.walk(i, 1555), S.wait(W => W.pans[1].y <= 449), S.climb(i, 1800 - n * 28, 384)]),
+    S.door('all'),
+  ]; };
+  // 16 · Coffin Steps: the old steps and key, then a coffin step up to the shelf and shove its coffin onto the stone.
+  R[15] = () => { const k = kit(); return [
+    k.set('P', front(0)),
+    S.walk(k.as('P'), 197), S.push(k.as('P'), 1, W => bx(7)(W) >= 257),
+    S.climb(k.as('P'), 421, 512), S.push(k.as('P'), 1, W => bx(14)(W) >= 577),
+    k.set('B', W => k.role.P), S.walk(k.as('B'), W => bx(14)(W) + 2),
+    k.set('A', W => nearest(560, [k.role.B])(W)),
+    S.walk(k.as('A'), W => bx(14)(W) - 30), S.leap(k.as('A'), W => W.players[k.role.B].x, W => W.players[k.role.B].y, 4, 8),
+    S.leap(k.as('A'), 486, 384, 4, 4), S.wait(keyHeld),
+    S.walkList('all', [740, 768, 796, 824, 852, 880]),
+    k.set('P', front(0)),
+    S.walk(k.as('P'), W => bx(31)(W) - 28), S.push(k.as('P'), 1, W => bx(31)(W) >= 1057),
+    S.walk(k.as('P'), 1110),
+    S.walk(k.as('P'), W => bx(36)(W) - 27), S.push(k.as('P'), 1, W => box(36)(W).y > 440),
+    S.wait(gateOpen('p')),
+    S.door('all'),
+  ]; };
+  // 18 · The Charnel House: coffins for the stone and the key slab, then the reliquary and a coffin on the great scale.
+  R[17] = () => { const k = kit(); return [
+    k.set('P', front(0)),
+    S.walk(k.as('P'), W => bx(8)(W) - 28), S.push(k.as('P'), 1, W => bx(8)(W) >= 353), S.wait(gateOpen('p')),
+    k.set('Q', W => nearest(517, [])(W)),
+    S.walk(k.as('Q'), 516), S.push(k.as('Q'), 1, W => bx(17)(W) >= 641),
+    k.set('B', W => k.role.Q), S.walk(k.as('B'), W => bx(17)(W) + 2),
+    k.set('A', W => nearest(600, [k.role.B])(W)),
+    S.walk(k.as('A'), W => bx(17)(W) - 30), S.leap(k.as('A'), W => W.players[k.role.B].x, W => W.players[k.role.B].y, 4, 8),
+    S.leap(k.as('A'), 720, 384, 4, 6), S.climb(k.as('A'), 805, 384), S.wait(keyHeld),
+    S.walkList('all', [1010, 1038, 1066, 1094, 1122, 1150]),
+    k.set('P', front(0)),
+    S.walk(k.as('P'), W => bx(41)(W) - 28), S.push(k.as('P'), 1, W => bx(41)(W) >= 1473),
+    S.walkList('all', [1010, 1038, 1066, 1094, 1122, 1150]),
+    S.push('all', 1, W => bx(37)(W) >= 1409),
+    ...k.each(k.closestTo(1580), (i, n) => [S.walk(i, 1590), S.wait(W => W.pans[1].y <= 385), S.climb(i, 1800 - n * 28, 352)]),
+    S.door('all'),
+  ]; };
+})();
+(function () {
+  const S = BOT.S, { front, back, except, nearest } = BOT, R = window.ROUTES;
+  const keyHeld = W => W.key && (W.key.holder !== null || W.key.used);
+  const box = c => W => W.boxes.find(b => Math.abs(b.ox - c * 32) < 4);
+  const bx = c => W => box(c)(W).x;
+  const holderIdx = W => W.key ? W.players.findIndex(p => p.id === W.key.holder) : -1;
+  function kit() {
+    const role = {}, done = new Set();
+    const as = name => () => (role[name] === undefined ? -1 : role[name]);
+    const set = (name, f) => S.wait(W => { role[name] = f(W); return true; });
+    function each(chooser, stepsFor) {
+      const out = [];
+      for (let k = 0; k < 6; k++) {
+        const nm = 'each' + k + '_' + Math.random();
+        out.push(S.wait(W => { const left = W.players.map((_, i) => i).filter(i => !done.has(i)); role[nm] = k < W.players.length && left.length ? chooser(W, left) : -1; if (role[nm] >= 0) done.add(role[nm]); return true; }));
+        stepsFor(as(nm), k).forEach(st => out.push(() => (role[nm] < 0 ? true : st())));
+      }
+      out.push(S.wait(() => { done.clear(); return true; }));
+      return out;
+    }
+    const closestTo = x => (W, left) => left.sort((a, b) => Math.abs(W.players[a].x - x) - Math.abs(W.players[b].x - x))[0];
+    const not = (name, chooser) => (W, left) => { const l = left.filter(i => i !== role[name]); return l.length ? chooser(W, l) : -1; };
+    return { role, as, set, each, closestTo, not };
+  }
+  const landedPast = (who, x) => W => { const p = W.players[who()]; return p && !p.inCannon && p.x > x && !!solidAt(W, p, p.x, p.y + 1); };
+  const latchOn = W => W.plates.some(p => p.latch && p.on);
+  // 20 · Fire at Will: hourglass and braziers, key from the slab, then the bell cannon with the coffin on the fuse.
+  R[19] = () => { const k = kit(); return [
+    k.set('P', front(0)),
+    S.walk(k.as('P'), 227, { tol: 9 }),
+    S.walkList('all', [650, 676, 702, 728, 754, 780]),
+    k.set('B', W => nearest(804, [])(W)), k.set('A', W => nearest(804, [k.role.B])(W)),
+    S.walk(k.as('B'), 804), S.stack(k.as('A'), k.as('B')), S.leap(k.as('A'), 860, 416, 4, 6), S.wait(keyHeld),
+    S.walkList('all', [960, 988, 1016, 1044, 1072, 1100]),
+    k.set('F', W => { const h = holderIdx(W); return front(0)(W) === h ? front(1)(W) : front(0)(W); }),
+    S.walk(k.as('F'), 1257, { tol: 3 }),
+    S.hold(S.walk(k.as('F'), 1257, { tol: 3 }), S.seq(...k.each(k.not('F', (W, left) => left.includes(holderIdx(W)) ? holderIdx(W) : k.closestTo(1250)(W, left)),
+      (i, n) => [S.load(i), S.wait(landedPast(i, 1780)), S.door(i)]))),
+    S.walk(k.as('F'), W => bx(41)(W) + 32), S.push(k.as('F'), -1, W => bx(41)(W) <= 1250),
+    S.load(k.as('F')), S.wait(landedPast(k.as('F'), 1780)),
+    S.door('all'),
+  ]; };
+  // 22 · The Gauntlet: walkway and hanging lever, then the hourglass run past three braziers.
+  R[21] = () => { const k = kit(); return [
+    k.set('B', front(0)), k.set('A', front(1)),
+    S.walk(k.as('B'), 387), S.leap(k.as('B'), 490, 352), S.walk(k.as('B'), 612),
+    S.walk(k.as('A'), 387), S.leap(k.as('A'), 490, 352), S.walk(k.as('A'), 560),
+    S.stack(k.as('A'), k.as('B')),
+    S.leap(k.as('A'), W => W.players[k.role.B].x, W => W.players[k.role.B].y, 6),
+    S.wait(latchOn), S.wait(keyHeld),
+    S.walkList('all', [900, 928, 956, 984, 1012, 1040]),
+    k.set('P', front(0)), S.walk(k.as('P'), 1123, { tol: 9 }),
+    S.walkList('all', [1610, 1638, 1666, 1694, 1722, 1750]),
+    S.door('all'),
+  ]; };
+  // 24 · The Siege Gate: the old siege, a second cannon over a longer moat, then a stack for the hanging lever.
+  R[23] = () => { const k = kit(); return [
+    k.set('P', front(0)),
+    S.walk(k.as('P'), 227, { tol: 9 }),
+    S.walkList('all', [476, 502, 528, 554, 630, 656]),
+    k.set('F', W => nearest(451, [])(W)),
+    S.walk(k.as('F'), 451, { tol: 6 }),
+    S.hold(S.walk(k.as('F'), 451, { tol: 6 }), S.seq(...k.each(k.not('F', k.closestTo(675)), (i, n) => [S.load(i), S.wait(landedPast(i, 830)), S.walk(i, 1030 - n * 26)]))),
+    S.walk(k.as('F'), W => bx(18)(W) + 32), S.push(k.as('F'), -1, W => bx(18)(W) <= 450),
+    S.load(k.as('F')), S.wait(landedPast(k.as('F'), 830)), S.walk(k.as('F'), 880),
+    k.set('G', W => nearest(1091, [])(W)),
+    S.walk(k.as('G'), 1091, { tol: 6 }),
+    S.hold(S.walk(k.as('G'), 1091, { tol: 6 }), S.seq(...k.each(k.not('G', k.closestTo(1180)), (i, n) => [S.load(i, 1), S.wait(landedPast(i, 1610)), S.walk(i, [1784, 1756, 1728, 1700, 1632][n])]))),
+    S.walk(k.as('G'), W => bx(36)(W) + 32), S.push(k.as('G'), -1, W => bx(36)(W) <= 1090),
+    S.load(k.as('G'), 1), S.wait(landedPast(k.as('G'), 1610)), S.walk(k.as('G'), 1606),
+    k.set('B', W => nearest(1667, [])(W)), S.walk(k.as('B'), 1667),
+    k.set('A', W => nearest(1667, [k.role.B])(W)), S.stack(k.as('A'), k.as('B')),
+    S.leap(k.as('A'), W => W.players[k.role.B].x, W => W.players[k.role.B].y, 6),
+    S.wait(latchOn),
+    S.door('all'),
+  ]; };
+})();
+(function () {
+  const S = BOT.S, { front, back, except, nearest } = BOT, R = window.ROUTES;
+  const keyHeld = W => W.key && (W.key.holder !== null || W.key.used);
+  const lanternHolder = W => W.players.findIndex(p => p.id === W.lantern.holder);
+  const plateOn = g => W => W.plates.some(p => p.g === g && p.on);
+  function kit() {
+    const role = {}, done = new Set();
+    const as = name => () => (role[name] === undefined ? -1 : role[name]);
+    const set = (name, f) => S.wait(W => { role[name] = f(W); return true; });
+    function each(chooser, stepsFor) {
+      const out = [];
+      for (let k = 0; k < 6; k++) {
+        const nm = 'each' + k + '_' + Math.random();
+        out.push(S.wait(W => { const left = W.players.map((_, i) => i).filter(i => !done.has(i)); role[nm] = k < W.players.length && left.length ? chooser(W, left) : -1; if (role[nm] >= 0) done.add(role[nm]); return true; }));
+        stepsFor(as(nm), k).forEach(st => out.push(() => (role[nm] < 0 ? true : st())));
+      }
+      out.push(S.wait(() => { done.clear(); return true; }));
+      return out;
+    }
+    const closestTo = x => (W, left) => left.sort((a, b) => Math.abs(W.players[a].x - x) - Math.abs(W.players[b].x - x))[0];
+    const notIn = (names, chooser) => (W, left) => { const l = left.filter(i => !names.some(n => role[n] === i)); return l.length ? chooser(W, l) : -1; };
+    return { role, as, set, each, closestTo, notIn };
+  }
+  // 26 · The Looking Glass: mirror, stone, key from the slab, then the lantern bridge.
+  R[25] = () => { const k = kit(); return [
+    k.set('B', back(0)), k.set('A', back(1)),
+    S.walk(k.as('B'), 131), S.stack(k.as('A'), k.as('B')), S.climb(k.as('A'), 70, 416), S.mirror(k.as('A')),
+    S.walk(k.as('A'), 739, { tol: 6 }),
+    S.hold(S.walk(k.as('A'), 739, { tol: 6 }), S.walkList(W => except(k.role.A)(W), [560, 588, 616, 644, 672])),
+    S.walk(k.as('A'), 772),
+    k.set('T', W => nearest(772, [k.role.A])(W)),
+    S.stack(k.as('T'), k.as('A')), S.leap(k.as('T'), 860, 416, 4, 6), S.wait(keyHeld), S.walk(k.as('T'), 945),
+    S.walkList('all', [1123, 1095, 1067, 1039, 995, 966]),
+    S.wait(W => W.lantern.holder !== null),
+    S.walk('all', 1650, { spread: 28 }),
+    S.door('all'),
+  ]; };
+  // 28 · Hall of Mirrors: the old hall, then two sealed levers.
+  R[27] = () => { const k = kit(); return [
+    k.set('T', () => 1), k.set('B', W => nearest(131, [1])(W)),
+    S.walk(k.as('B'), 131), S.stack(k.as('T'), k.as('B')), S.climb(k.as('T'), 70, 416), S.mirror(k.as('T')),
+    S.par(S.walkList(W => except(1)(W), [243, 271, 299, 327, 355]), S.walk(k.as('T'), 870)),
+    S.hold(S.walk(k.as('T'), 870), S.seq(S.wait(plateOn('h')), S.walkList(W => except(1)(W), [560, 590, 620, 650, 700]))),
+    S.walk(k.as('T'), 470),
+    k.set('A', W => nearest(803, [])(W)), S.walk(k.as('A'), 803),
+    k.set('U', W => nearest(803, [k.role.A])(W)), S.stack(k.as('U'), k.as('A')), S.leap(k.as('U'), 870, 416, 4, 6), S.wait(keyHeld),
+    S.walk(k.as('U'), 950),
+    S.walkList('all', [1000, 1028, 1056, 1084, 1112, 1140]),
+    S.walk(0, 1300), S.walk(0, 1219), S.wait(plateOn('p')),
+    k.set('C', W => 2 % W.players.length),
+    S.walk(k.as('C'), 1555), S.walk(k.as('C'), 1475), S.wait(plateOn('q')),
+    S.door('all'),
+  ]; };
+  // 30 · Cathedral of Ash: seal, lantern, coffin, drum; then lift the second doctor to the mirror for the hourglass.
+  R[29] = () => { const k = kit(); return [
+    S.walk(0, 355), S.walk(0, 259), S.wait(plateOn('p')),
+    S.walk(0, 425), S.wait(W => W.lantern.holder !== null), k.set('L', lanternHolder),
+    S.walk(k.as('L'), 643),
+    S.push(k.as('L'), 1, W => W.boxes[0].x >= 736),
+    S.walk(k.as('L'), 643),
+    k.set('K', W => nearest(420, [k.role.L])(W)),
+    S.hold(S.walk(k.as('L'), 643), S.seq(S.walk(k.as('K'), 845), S.wait(keyHeld),
+      ...k.each(k.notIn(['L', 'K'], k.closestTo(700)), (i, n) => [S.walk(i, [870, 896, 922, 948, 974][n])]))),
+    S.walk(k.as('L'), 1000),
+    S.walkList('all', [1040, 1080, 1120, 1160, 1220, 1260]),
+    k.set('T', () => 1), k.set('B', W => nearest(1155, [1])(W)),
+    S.walk(k.as('B'), 1148), S.stack(k.as('T'), k.as('B')), S.leap(k.as('T'), 1190, 320, 4, 12), S.mirror(k.as('T')),
+    S.walk(k.as('T'), 1795),
+    S.hold(S.walk(k.as('T'), 1795), S.seq(S.wait(plateOn('h')), S.walkList(W => except(1)(W), [1400, 1430, 1460, 1490, 1520]))),
+    S.walk(k.as('T'), 1650),
+    S.door('all'),
+  ]; };
+})();

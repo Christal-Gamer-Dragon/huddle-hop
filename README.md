@@ -30,7 +30,7 @@ There's also **Same-screen co-op** for up to 4 players on one keyboard (WASD, ar
 
 ## The rooms
 
-Thirty rooms in five wings. Every room is checked by a bot crew with 2, 3, 4 and 6 doctors, so any group size can clear it.
+Thirty rooms in five wings. In every wing the 2nd, 4th and 6th rooms are long, two screens wide: the camera follows the order, nobody can run off the edge of the screen, and candle checkpoints bring fallen doctors back nearby. Every room is checked by a bot crew with 2, 3, 4 and 6 doctors, so any group size can clear it.
 
 - **The Crypt (1–6):** stacking on hats, pressure stones, the reliquary, the chain lift, levers and a spiked trench.
 - **The Belfry (7–12):** bone drums that bounce you high when you hold jump, and gates that need stones held on both sides.
@@ -39,6 +39,8 @@ Thirty rooms in five wings. Every room is checked by a bot crew with 2, 3, 4 and
 - **The Catacombs (25–30):** ghost stones that are solid only in lantern light, mirrors you step through with ⬇, colored seals that open for one doctor each, rooms in total darkness, and the Cathedral of Ash finale.
 
 ![A seal opens only for the doctor of its color](docs/seals.png)
+
+![A long room: the bell wall and beams in Toll the Bell](docs/long.png)
 
 ![Pushing the reliquary in the Cathedral of Ash](docs/cathedral.png)
 
@@ -69,13 +71,16 @@ Thirty rooms in five wings. Every room is checked by a bot crew with 2, 3, 4 and
 
 ## Adding rooms
 
-Rooms are drawn as text in the `LEVELS` array near the top of `index.html`. Each one is 30 characters wide and 17 rows tall:
+Rooms are built by `tools/build_levels.py`, which writes the `LEVELS` array in `index.html`. Each room is 17 rows tall and 30, 60 or 90 characters wide (one, two or three screens):
 
 ```
-#  wall        S  spawn       K  key        D  door
-B  reliquary chest (2×2, needs everyone to push)
-E  lift (set liftTo: row it rises to)
-p/q  floor button (or a lever, if listed in latch: ['q'])
-P/Q  gate opened by the matching button or lever
-R  hidden relic (put it 5 rows above a floor so it needs two doctors stacked)
+#  wall          S  spawn (6)       K  key           D  door
+!  checkpoint    B  reliquary       c  coffin        E  lift (liftTo: row)
+J  bone drum     X  spikes          F  brazier       @  bell cannon   f  fuse stone
+p/q  stone, or a lever if listed in latch       P/Q  gates for p/q
+h  hourglass stone (hourglass: seconds)          H  hourglass gate
+O  lantern       g  ghost stone     m/n  mirror pair  1-6  colored seals
+<  weigh pan     >  lifting pan     R  hidden relic (5 rows above a floor)
 ```
+
+`tools/routes.js` holds a bot route for every room, and `tools/test_bots.py` plays each room with 2, 3, 4 and 6 doctors.

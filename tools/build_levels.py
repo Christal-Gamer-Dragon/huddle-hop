@@ -145,15 +145,21 @@ put(g, 10, 15, 'c'); put(g, 1, 15, 'D'); put(g, 27, 7, 'R')
 spawns(g, 2, 15)
 add('The Bone Yard', 'A coffin is one tile tall. Push it to the ledge, stand on it, and climb a friend from there.', g)
 
-# ---------------- 14 · Pallbearers ----------------
-g = room()
+# ---------------- 14 · Pallbearers (two screens) ----------------
+g = room(60)
 put(g, 8, 15, 'c'); put(g, 11, 15, 'p'); fill(g, 12, 12, 14, 15)          # coffin, stone, low wall
 fill(g, 15, 15, 1, 8); fill(g, 15, 15, 9, 15, 'P')                        # gate 1
 put(g, 18, 15, 'c'); put(g, 21, 15, 'q'); fill(g, 22, 22, 14, 15)        # coffin, stone, low wall
 fill(g, 25, 25, 1, 8); fill(g, 25, 25, 9, 15, 'Q')                        # gate 2
-put(g, 27, 15, 'D'); put(g, 19, 11, 'R')
+put(g, 19, 11, 'R')
+for c in range(30, 36): put(g, c, 15, '!')
+put(g, 36, 15, 'c'); put(g, 40, 15, 'c')
+for c in range(43, 46): put(g, c, 16, '<')                                 # weigh pan
+put(g, 46, 15, '#')                                                        # stop for the coffins
+for c in range(48, 51): put(g, c, 16, '>')                                 # lifting pan
+fill(g, 51, 58, 12, 15); put(g, 56, 11, 'D')
 spawns(g, 1, 15)
-add('Pallbearers', 'Coffins can hold a stone down for you. Push each one against the low wall.', g)
+add('Pallbearers', 'Coffins can hold a stone down for you. Push each one against the low wall. Two more coffins tip the scale at the end.', g)
 
 # ---------------- 15 · Balance of Souls ----------------
 g = room()
@@ -164,14 +170,18 @@ fill(g, 20, 28, 12, 15); put(g, 26, 11, 'D'); put(g, 24, 7, 'R')
 spawns(g, 1, 15)
 add('Balance of Souls', 'The right pan lifts one doctor while the left pan is heavier. Coffins count.', g)
 
-# ---------------- 16 · Coffin Steps ----------------
-g = room()
+# ---------------- 16 · Coffin Steps (two screens) ----------------
+g = room(60)
 fill(g, 9, 10, 13, 15); fill(g, 19, 20, 13, 15)                           # two walls, 3 tiles
 put(g, 7, 15, 'c'); put(g, 14, 15, 'c')
 fill(g, 15, 16, 12, 12); put(g, 15, 11, 'K')                              # key perch over the middle
-put(g, 27, 15, 'D'); put(g, 24, 11, 'R')
+put(g, 24, 11, 'R')
+for c in range(22, 28): put(g, c, 15, '!')
+put(g, 31, 15, 'c'); fill(g, 34, 40, 13, 15); put(g, 36, 12, 'c')         # a coffin step up to a shelf with a coffin on it
+put(g, 41, 15, 'p'); fill(g, 44, 44, 1, 9); fill(g, 44, 44, 10, 15, 'P')  # shove the shelf coffin down onto the stone
+put(g, 52, 15, 'D')
 spawns(g, 1, 15)
-add('Coffin Steps', 'Push a coffin against each wall to make a step. The key needs a coffin and a friend.', g)
+add('Coffin Steps', 'Push a coffin against each wall to make a step. The key needs a coffin and a friend. At the end, shove a coffin off the shelf onto the stone.', g)
 
 # ---------------- 17 · Tipping Point ----------------
 g = room()
@@ -183,15 +193,20 @@ fill(g, 19, 28, 10, 15); put(g, 26, 9, 'D'); put(g, 24, 5, 'R')
 spawns(g, 1, 15)
 add('Tipping Point', 'Only the reliquary and a coffin together tip the scale far enough.', g, panRange=4)
 
-# ---------------- 18 · The Charnel House ----------------
-g = room()
+# ---------------- 18 · The Charnel House (two screens) ----------------
+g = room(60)
 put(g, 8, 15, 'c'); put(g, 11, 15, 'p'); fill(g, 12, 12, 14, 15)
 fill(g, 14, 14, 1, 8); fill(g, 14, 14, 9, 15, 'P')
-put(g, 17, 15, 'c')
-fill(g, 21, 28, 12, 15); put(g, 25, 11, 'K')
-put(g, 18, 15, 'D'); put(g, 26, 7, 'R')
+put(g, 17, 15, 'c'); put(g, 21, 15, '#')                                  # a stub stops the coffin under the slab
+fill(g, 21, 28, 12, 12); put(g, 25, 11, 'K'); put(g, 26, 7, 'R')        # key on a floating slab
+for c in range(30, 36): put(g, c, 15, '!')
+put(g, 37, 14, 'B'); put(g, 41, 15, 'c')
+for c in range(44, 47): put(g, c, 16, '<')
+put(g, 47, 15, '#')
+for c in range(49, 52): put(g, c, 16, '>')
+fill(g, 52, 58, 11, 15); put(g, 56, 10, 'D')
 spawns(g, 1, 15)
-add('The Charnel House', 'A coffin for the stone, a coffin for the climb.', g)
+add('The Charnel House', 'A coffin for the stone, a coffin for the climb. Then the reliquary and a coffin together tip the great scale.', g, panRange=4)
 
 # ================= THE ARMORY =================
 # ---------------- 19 · The Powder Room ----------------
@@ -201,14 +216,18 @@ fill(g, 12, 16, 15, 15, 'X'); put(g, 26, 15, 'D'); put(g, 22, 11, 'R')
 spawns(g, 6, 15)
 add('The Powder Room', 'Climb into the bell cannon with ⬇. A friend on the fuse stone fires it. The last one shoves the coffin onto the stone.', g)
 
-# ---------------- 20 · Fire at Will ----------------
-g = room()
+# ---------------- 20 · Fire at Will (two screens) ----------------
+g = room(60)
 put(g, 7, 15, 'h')
 for c in (9, 13, 17): put(g, c, 15, 'F')
 fill(g, 19, 19, 1, 9); fill(g, 19, 19, 10, 15, 'H')
-fill(g, 26, 28, 13, 15); put(g, 27, 12, 'K'); put(g, 22, 15, 'D'); put(g, 21, 11, 'R')
+fill(g, 26, 28, 13, 13); put(g, 27, 12, 'K'); put(g, 21, 11, 'R')       # key on a floating slab
+for c in range(30, 36): put(g, c, 15, '!')
+put(g, 36, 15, 'F')
+fill(g, 38, 38, 14, 15); put(g, 39, 15, 'f'); put(g, 41, 15, 'c'); put(g, 43, 15, '@')
+fill(g, 47, 54, 15, 15, 'X'); put(g, 57, 15, 'D')
 spawns(g, 1, 15)
-add('Fire at Will', 'The hourglass stone opens the gate for a few seconds. Hop the braziers and hurry.', g, hourglass=7, fireCycle=2.4)
+add('Fire at Will', 'The hourglass stone opens the gate for a few seconds. Hop the braziers and hurry. Then the bell cannon: the last one shoves the coffin onto the fuse.', g, hourglass=7, fireCycle=2.4)
 
 # ---------------- 21 · The Last Grain ----------------
 g = room()
@@ -219,16 +238,21 @@ put(g, 27, 15, 'D'); put(g, 7, 11, 'R')
 spawns(g, 3, 15)
 add('The Last Grain', 'Five seconds of sand. Step on the second hourglass on the way to buy more time.', g, hourglass=5)
 
-# ---------------- 22 · The Gauntlet ----------------
-g = room()
+# ---------------- 22 · The Gauntlet (two screens) ----------------
+g = room(60)
 put(g, 8, 15, 'F'); put(g, 12, 15, 'J')
 fill(g, 14, 22, 11, 11)                                  # walkway
 put(g, 19, 6, 'q')                                       # lever hanging above the walkway: stack and jump to hit it
 put(g, 16, 10, 'K'); put(g, 16, 15, 'F')
 fill(g, 25, 25, 1, 9); fill(g, 25, 25, 10, 15, 'Q')
-put(g, 27, 15, 'D'); put(g, 5, 11, 'R')
+put(g, 5, 11, 'R')
+for c in range(28, 34): put(g, c, 15, '!')
+put(g, 35, 15, 'h')
+for c in (38, 42, 46): put(g, c, 15, 'F')
+fill(g, 49, 49, 1, 9); fill(g, 49, 49, 10, 15, 'H')
+put(g, 56, 15, 'D')
 spawns(g, 1, 15)
-add('The Gauntlet', 'Two doctors bounce up to the walkway. One stands on the other and jumps to pull the hanging lever.', g, latch=['q'], fireCycle=2.4)
+add('The Gauntlet', 'Two doctors bounce up to the walkway. One stands on the other and jumps to pull the hanging lever. Then run the braziers before the sand runs out.', g, latch=['q'], fireCycle=2.4, hourglass=9)
 
 # ---------------- 23 · Volley ----------------
 g = room()
@@ -239,16 +263,20 @@ put(g, 27, 15, 'D'); put(g, 25, 11, 'R')
 spawns(g, 1, 15)
 add('Volley', 'Fire from the gun deck to clear the long moat. A coffin lights the fuse for the last doctor.', g)
 
-# ---------------- 24 · The Siege Gate ----------------
-g = room()
+# ---------------- 24 · The Siege Gate (two screens) ----------------
+g = room(60)
 put(g, 7, 15, 'h'); put(g, 8, 15, 'F'); put(g, 12, 15, 'F')
 fill(g, 13, 13, 1, 9); fill(g, 13, 13, 10, 15, 'H')
 put(g, 14, 15, 'f'); put(g, 18, 15, 'c'); put(g, 21, 15, '@')
 fill(g, 22, 25, 15, 15, 'X')
 fill(g, 26, 27, 11, 11); put(g, 26, 6, 'R')
-put(g, 28, 15, 'D')
+for c in range(28, 31): put(g, c, 15, '!')
+fill(g, 33, 33, 14, 15); put(g, 34, 15, 'f'); put(g, 36, 15, 'c'); put(g, 38, 15, '@')
+fill(g, 40, 49, 15, 15, 'X')
+put(g, 52, 11, 'q'); fill(g, 57, 57, 1, 9); fill(g, 57, 57, 10, 15, 'Q')
+put(g, 58, 15, 'D')
 spawns(g, 1, 15)
-add('The Siege Gate', 'Beat the hourglass past the braziers, then fire the whole order over the moat.', g, hourglass=8, fireCycle=2.4)
+add('The Siege Gate', 'Beat the hourglass past the braziers, then fire the whole order over the moat. Twice. Then lift a friend to the hanging lever.', g, hourglass=8, fireCycle=2.4, latch=['q'])
 
 # ================= THE CATACOMBS =================
 # ---------------- 25 · Lantern Light ----------------
@@ -259,14 +287,19 @@ put(g, 7, 12, 'O'); put(g, 24, 12, 'K'); put(g, 27, 12, 'D'); put(g, 22, 8, 'R')
 spawns(g, 1, 12)
 add('Lantern Light', 'Ghost stones are only solid in lantern light. Whoever holds the lantern leads, and everyone stays close.', g)
 
-# ---------------- 26 · The Looking Glass ----------------
-g = room()
+# ---------------- 26 · The Looking Glass (two screens) ----------------
+g = room(60)
 fill(g, 15, 15, 1, 9); fill(g, 15, 15, 10, 15, 'P')     # the wall that splits the hall, gate at the bottom
 fill(g, 1, 3, 13, 15); put(g, 2, 12, 'm')               # mirror on a ledge by the west wall (needs a stack)
-put(g, 17, 15, 'n'); put(g, 20, 15, 'D'); put(g, 23, 15, 'p')
-fill(g, 25, 28, 13, 15); put(g, 27, 12, 'K'); put(g, 22, 11, 'R')
+put(g, 17, 15, 'n'); put(g, 23, 15, 'p')
+fill(g, 25, 28, 13, 13); put(g, 27, 12, 'K'); put(g, 22, 11, 'R')       # key on a floating slab
+fill(g, 30, 31, 14, 15); fill(g, 32, 35, 13, 15)         # steps up to the lantern
+for c in range(32, 35): put(g, c, 12, '!')
+put(g, 35, 12, 'O')
+for c in range(36, 46): put(g, c, 13, 'g'); put(g, c, 15, 'X')
+fill(g, 46, 58, 13, 15); put(g, 56, 12, 'D')
 spawns(g, 5, 15)
-add('The Looking Glass', 'Lift a friend to the mirror and press ⬇ to step through. The stone on the far side opens the wall.', g)
+add('The Looking Glass', 'Lift a friend to the mirror and press ⬇ to step through. The stone on the far side opens the wall. Then cross the ghost stones by lantern light.', g)
 
 # ---------------- 27 · Seven Seals ----------------
 g = room()
@@ -281,15 +314,23 @@ put(g, 27, 15, 'D'); put(g, 23, 9, 'R')
 spawns(g, 1, 15)
 add('Seven Seals', 'A seal opens only for the doctor of its color. Each one holds a lever, or the key.', g, latch=['p', 'q'])
 
-# ---------------- 28 · Hall of Mirrors ----------------
-g = room()
+# ---------------- 28 · Hall of Mirrors (two screens) ----------------
+g = room(60)
 fill(g, 1, 3, 13, 15); put(g, 2, 12, 'm')               # mirror ledge by the west wall
 fill(g, 12, 12, 1, 9); fill(g, 12, 12, 10, 15, 'H')      # hourglass gate
 put(g, 13, 8, '#'); fill(g, 16, 28, 8, 8)                # gallery with a drop hole at 14-15
-put(g, 20, 7, 'n'); fill(g, 26, 28, 6, 6); put(g, 26, 7, '2'); put(g, 27, 7, 'h')
-fill(g, 26, 28, 13, 15); put(g, 27, 12, 'K'); put(g, 21, 15, 'D'); put(g, 18, 11, 'R')
+put(g, 20, 7, 'n'); fill(g, 26, 28, 6, 6); put(g, 26, 7, '2'); put(g, 27, 7, 'h'); fill(g, 29, 29, 1, 8)
+fill(g, 26, 28, 13, 13); put(g, 27, 12, 'K'); put(g, 18, 11, 'R')       # key on a floating slab
+for c in range(30, 36): put(g, c, 15, '!')
+def alcove(g, c, r, inside):                             # wall, prize, seal facing right, under a roof
+    put(g, c, r, '#'); put(g, c + 1, r, inside); fill(g, c, c + 2, r - 1, r - 1)
+alcove(g, 37, 15, 'p'); put(g, 39, 15, '1')
+fill(g, 42, 42, 1, 9); fill(g, 42, 42, 10, 15, 'P')
+alcove(g, 45, 15, 'q'); put(g, 47, 15, '3')
+fill(g, 50, 50, 1, 9); fill(g, 50, 50, 10, 15, 'Q')
+put(g, 55, 15, 'D')
 spawns(g, 4, 15)
-add('Hall of Mirrors', 'Only one color may reach the hourglass. Lift that doctor to the mirror, then run when the sand falls.', g, hourglass=9)
+add('Hall of Mirrors', 'Only one color may reach the hourglass. Lift that doctor to the mirror, then run when the sand falls. Two more seals wait beyond.', g, hourglass=9, latch=['p', 'q'])
 
 # ---------------- 29 · Into the Dark ----------------
 g = room()
@@ -301,18 +342,23 @@ put(g, 25, 12, 'D'); fill(g, 27, 28, 10, 12); put(g, 27, 9, 'K'); put(g, 24, 8, 
 spawns(g, 1, 12)
 add('Into the Dark', 'No light but the lantern. Cross together, then push the coffin onto the stone to hold the gate.', g, dark=True)
 
-# ---------------- 30 · Cathedral of Ash ----------------
-g = room()
-fill(g, 1, 28, 13, 15)
+# ---------------- 30 · Cathedral of Ash (two screens) ----------------
+g = room(60)
+fill(g, 1, 58, 13, 15)
 alcove(g, 7, 12, 'p'); put(g, 9, 12, '1')
 fill(g, 12, 12, 1, 6); fill(g, 12, 12, 7, 12, 'P')
 put(g, 13, 12, 'O')
 for c in range(14, 20): put(g, c, 13, 'g'); put(g, c, 14, '.'); put(g, c, 15, 'X')
 put(g, 21, 12, 'c'); put(g, 23, 12, 'q')
 fill(g, 24, 24, 1, 8); fill(g, 24, 24, 9, 12, 'Q')
-put(g, 25, 12, 'J'); fill(g, 26, 28, 9, 12); put(g, 26, 8, 'K'); put(g, 28, 8, 'D'); put(g, 27, 4, 'R')
+put(g, 25, 12, 'J'); fill(g, 26, 31, 9, 12); put(g, 26, 8, 'K'); put(g, 27, 4, 'R')   # the drum ledge runs on as a high walk
+for c in range(33, 36): put(g, c, 12, '!')
+fill(g, 37, 38, 10, 10); put(g, 37, 9, 'm')               # mirror on a floating slab (needs a stack)
+fill(g, 41, 41, 1, 9); fill(g, 41, 41, 10, 12, 'H')       # the last wall, an hourglass gate
+put(g, 43, 12, 'n'); put(g, 50, 12, 'D')
+fill(g, 55, 58, 11, 11); put(g, 55, 12, '2'); put(g, 56, 12, 'h')   # the hourglass behind the second seal
 spawns(g, 1, 12)
-add('Cathedral of Ash', 'Everything you have learned, one last time. The seal, the lantern, the coffin, the drum.', g, latch=['p'], dark=True)
+add('Cathedral of Ash', 'Everything you have learned, one last time: the seal, the lantern, the coffin, the drum, the mirror and the hourglass.', g, latch=['p'], dark=True, hourglass=9)
 
 if __name__ == '__main__':
     path = '/home/claude/huddle-hop/index.html'
