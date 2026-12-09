@@ -227,7 +227,7 @@ const FUN_NAMES = ['Dr. Rook', 'Dr. Crow', 'Dr. Raven', 'Dr. Ash', 'Dr. Wormwood
 // # wall   S spawn   K key   D door   B heavy crate (2x2, needs everyone)
 // E lift (rises only when everyone is aboard)   p/q plate (or latch switch if listed in `latch`)   P/Q gate
 const LEVELS = [
-  { name: 'The Crypt Stair', hint: 'Climb upon a fellow doctor’s hat to reach the skeleton key, then bear it to the chapel door. Everyone presses ⬇ to enter.', map: [
+  { name: "The Crypt Stair", hint: "Climb upon a fellow doctor’s hat to reach the skeleton key, then bear it to the chapel door. Everyone presses ⬇ to enter.", map: [
     '##############################',
     '#............................#',
     '#............................#',
@@ -245,25 +245,25 @@ const LEVELS = [
     '#.................############',
     '#..D...SSSSSS.....############',
     '##############################'] },
-  { name: 'The Portcullis', hint: 'The pressure stones hold the portcullis only while someone stands upon them. Take turns.', map: [
-    '##############################',
-    '#..............#.............#',
-    '#..............#.............#',
-    '#..............#.............#',
-    '#..............#.............#',
-    '#..............#.............#',
-    '#..............#.............#',
-    '#..............#.............#',
-    '#..............#...........R.#',
-    '#..............#.............#',
-    '#..............P.............#',
-    '#..............P.............#',
-    '#..............P.........K...#',
-    '#..............P........######',
-    '#..............P........######',
-    '#.SSSSSS...p...P...p.D..######',
-    '##############################'] },
-  { name: 'The Reliquary', hint: 'This iron-bound reliquary is heavy. Every doctor must push together.', map: [
+  { name: "The Portcullis", hint: "The pressure stones hold the portcullis only while someone stands upon them. Take turns. The second gate’s far stone sits up on a slab.", map: [
+    '############################################################',
+    '#..............#..................#........................#',
+    '#..............#..................#........................#',
+    '#..............#..................#........................#',
+    '#..............#..................#........................#',
+    '#..............#..................#........................#',
+    '#..............#..................#........................#',
+    '#..............#..................#........................#',
+    '#..............#..................#...................R....#',
+    '#..............#..................#........................#',
+    '#..............P..................Q........................#',
+    '#..............P..................Q........................#',
+    '#..............P..................Q....................K...#',
+    '#..............P..................Q...q.............########',
+    '#..............P..................Q..###............########',
+    '#.SSSSSS...p...P...p..!!!!!!..q...Q.......!!!!!!.D..########',
+    '############################################################'] },
+  { name: "The Reliquary", hint: "This iron-bound reliquary is heavy. Every doctor must push together.", map: [
     '##############################',
     '#............................#',
     '#............................#',
@@ -281,25 +281,25 @@ const LEVELS = [
     '#........B............########',
     '#DSSSSSS..............########',
     '##############################'] },
-  { name: 'The Bell Tower', hint: 'The chain lift rises only when the whole order is aboard.', liftTo: 5, map: [
-    '##############################',
-    '#............................#',
-    '#............................#',
-    '#............................#',
-    '#.........................D..#',
-    '#.......######################',
-    '#............................#',
-    '#............................#',
-    '#.........................R..#',
-    '#............................#',
-    '#............................#',
-    '#............................#',
-    '#...................K........#',
-    '#.................############',
-    '#.................############',
-    '#.EEEEEE..SSSSSS..############',
-    '##############################'] },
-  { name: 'The Chapter House', hint: 'Use all you have learned. The lever stays thrown once pulled.', latch: ['q'], map: [
+  { name: "The Bell Tower", hint: "The chain lift rises only when the whole order is aboard. Then drop down and push the reliquary to the last ledge together.", liftTo: 5, map: [
+    '############################################################',
+    '#..........................................................#',
+    '#..........................................................#',
+    '#..........................................................#',
+    '#...............................!!!!!!.....................#',
+    '#.......#################################..................#',
+    '#............................#.............................#',
+    '#............................#.............................#',
+    '#.........................R..#.............................#',
+    '#............................#.............................#',
+    '#............................#.............................#',
+    '#............................#..........................D..#',
+    '#...................K........#........................######',
+    '#.................############........................######',
+    '#.................############..................B.....######',
+    '#.EEEEEE..SSSSSS..############........................######',
+    '############################################################'] },
+  { name: "The Chapter House", hint: "Use all you have learned. The lever stays thrown once pulled.", latch: ["q"], map: [
     '##############################',
     '#.........................#..#',
     '#.........................#..#',
@@ -317,24 +317,24 @@ const LEVELS = [
     '#.......B...........####..Q..#',
     '#SSSSSS.............####..Q.D#',
     '##############################'] },
-  { name: "The Sepulchre", hint: "Too wide to jump. Tip the reliquary into the spiked trench and walk across it.", map: [
-    '##############################',
-    '#............................#',
-    '#............................#',
-    '#............................#',
-    '#............................#',
-    '#............................#',
-    '#............................#',
-    '#............................#',
-    '#.R..........................#',
-    '#.........................K..#',
-    '#.......................######',
-    '#.......B...............######',
-    '#.SSSSSS...........D....######',
-    '############....##############',
-    '############....##############',
-    '############XXXX##############',
-    '##############################'] },
+  { name: "The Sepulchre", hint: "Too wide to jump: tip the reliquary into the spiked trench and walk across. Then the stones, and the lift waits for everyone.", liftTo: 5, map: [
+    '############################################################',
+    '#.......................................#..................#',
+    '#.......................................#..................#',
+    '#.......................................#..................#',
+    '#.......................................#...............D..#',
+    '#.......................................#...........########',
+    '#.......................................#...........########',
+    '#.......................................P...........########',
+    '#.R.....................................P...........########',
+    '#........................K..............P...........########',
+    '#.......................###.............P...........########',
+    '#.......B...............................P...........########',
+    '#.SSSSSS....................!!!!!!..p...P..p..EEEEEE########',
+    '############....############################################',
+    '############....############################################',
+    '############XXXX############################################',
+    '############################################################'] },
   { name: "Drumroll", hint: "Hold jump as you land on a bone drum to bounce high. Everyone bounces up to the door.", map: [
     '##############################',
     '#............................#',
@@ -353,24 +353,24 @@ const LEVELS = [
     '#####.............############',
     '#####..SSSSSS...JJ############',
     '##############################'] },
-  { name: "Toll the Bell", hint: "Spikes are too wide to jump, so bounce over them. Then take turns on the stones.", map: [
-    '##############################',
-    '#...................#........#',
-    '#...................#........#',
-    '#...................#........#',
-    '#...................#........#',
-    '#...................#........#',
-    '#...................#........#',
-    '#...................#........#',
-    '#...................#........#',
-    '#...................#........#',
-    '#...................Q........#',
-    '#...................Q.......R#',
-    '#.K.................Q........#',
-    '####................Q........#',
-    '####................Q........#',
-    '####SSSSSSJXXXX.q...Q.q...D..#',
-    '##############################'] },
+  { name: "Toll the Bell", hint: "Spikes are too wide to jump, so bounce over them. Take turns on the stones, then bounce onto the bell wall and cross the beams.", map: [
+    '############################################################',
+    '#...................#......................................#',
+    '#...................#......................................#',
+    '#...................#......................................#',
+    '#...................#......................................#',
+    '#...................#......................................#',
+    '#...................#......................................#',
+    '#...................#......................................#',
+    '#...................#......................................#',
+    '#...................#......................................#',
+    '#...................Q......................................#',
+    '#...................Q.......R...........................D..#',
+    '#.K.................Q.............###..###..###..###########',
+    '####................Q.............###............###########',
+    '####................Q.............###............###########',
+    '####SSSSSSJXXXX.q...Q.q!!!!!!....J###XXXXXXXXXXXX###########',
+    '############################################################'] },
   { name: "The Rafters", hint: "Bounce up to the rafters and hop across. The key is one hat higher.", map: [
     '##############################',
     '#............................#',
@@ -389,24 +389,24 @@ const LEVELS = [
     '#............................#',
     '#SSSSSS.JXXXXXXXXXXXX......D.#',
     '##############################'] },
-  { name: "Double Bounce", hint: "Two drums, two stones. Hold the gate from below until a friend holds it from above.", map: [
-    '##############################',
-    '#....................#.......#',
-    '#....................#.......#',
-    '#....................#.......#',
-    '#....................P.......#',
-    '#....................P.......#',
-    '#....................P..p..D.#',
-    '#............R......##########',
-    '#...................##########',
-    '#...................##########',
-    '#...................##########',
-    '#.............p...J.##########',
-    '#K..........##################',
-    '###.........##################',
-    '###.........##################',
-    '###SSSSSS.J.##################',
-    '##############################'] },
+  { name: "Double Bounce", hint: "Two drums, two stones. Hold the gate from below until a friend holds it from above. Then drop down: two more stones, one more drum.", map: [
+    '############################################################',
+    '#....................#........................#............#',
+    '#....................#........................#............#',
+    '#....................#........................#............#',
+    '#....................P........................#............#',
+    '#....................P........................#............#',
+    '#....................P..p.....!!!!!!..........#............#',
+    '#............R......#################.........#............#',
+    '#...................#################.........#............#',
+    '#...................#################.........#............#',
+    '#...................#################.........Q............#',
+    '#.............p...J.#################.........Q..........D.#',
+    '#K..........#########################.........Q........#####',
+    '###.........#########################.........Q........#####',
+    '###.........#########################.........Q........#####',
+    '###SSSSSS.J.#########################...q.....Q...q...J#####',
+    '############################################################'] },
   { name: "The Cracked Bell", hint: "Two gates, four stones. Pass each other through, one stone at a time.", map: [
     '##############################',
     '#.........#.........#........#',
@@ -425,24 +425,24 @@ const LEVELS = [
     '#.........P.........Q........#',
     '#SSSSSSp..Pp..XX...qQ.q.XX.D.#',
     '##############################'] },
-  { name: "Belfry Summit", hint: "The lift waits for everyone. Then bounce to the summit.", liftTo: 9, map: [
-    '##############################',
-    '#............................#',
-    '#............................#',
-    '#............D...............#',
-    '#...........#######........R.#',
-    '#.......................K....#',
-    '#......................###...#',
-    '#......................###...#',
-    '#..........XX..XX...J..###...#',
-    '#.......######################',
-    '#............................#',
-    '#............................#',
-    '#............................#',
-    '#............................#',
-    '#............................#',
-    '#.EEEEEE..SSSSSS.............#',
-    '##############################'] },
+  { name: "Belfry Summit", hint: "The lift waits for everyone. Then bounce from drum to drum up to the summit.", liftTo: 9, map: [
+    '############################################################',
+    '#..........................................................#',
+    '#.......................................................D..#',
+    '#.............................................##############',
+    '#..........................R...............................#',
+    '#.......................K....................J.............#',
+    '#......................###..............######.............#',
+    '#..........................................................#',
+    '#..........XX..XX.............!!!!!!..J....................#',
+    '#.......####################################################',
+    '#............................###############################',
+    '#............................###############################',
+    '#............................###############################',
+    '#............................###############################',
+    '#............................###############################',
+    '#.EEEEEE..SSSSSS.............###############################',
+    '############################################################'] },
   { name: "The Bone Yard", hint: "A coffin is one tile tall. Push it to the ledge, stand on it, and climb a friend from there.", map: [
     '##############################',
     '#............................#',
@@ -551,7 +551,7 @@ const LEVELS = [
     '#...........#.P......#########',
     '#SSSSSS.c..p#.P..cD..#########',
     '##############################'] },
-  { name: "The Powder Room", hint: "Climb into the bell cannon with \u2b07. A friend on the fuse stone fires it. The last one shoves the coffin onto the stone.", map: [
+  { name: "The Powder Room", hint: "Climb into the bell cannon with ⬇. A friend on the fuse stone fires it. The last one shoves the coffin onto the stone.", map: [
     '##############################',
     '#............................#',
     '#............................#',
@@ -677,7 +677,7 @@ const LEVELS = [
     '########............##########',
     '########XXXXXXXXXXXX##########',
     '##############################'] },
-  { name: "The Looking Glass", hint: "Lift a friend to the mirror and press \u2b07 to step through. The stone on the far side opens the wall.", map: [
+  { name: "The Looking Glass", hint: "Lift a friend to the mirror and press ⬇ to step through. The stone on the far side opens the wall.", map: [
     '##############################',
     '#..............#.............#',
     '#..............#.............#',
@@ -771,15 +771,18 @@ const LEVELS = [
 
 function parseLevel(def) {
   const lv = { def, solid: [], spawns: [], boxes: [], plates: [], gates: [], key: null, door: null, lift: null, relic: null,
-    drums: [], hazards: [], cannons: [], mirrors: [], seals: [], ghosts: [], lantern: null, pans: [], dark: !!def.dark };
+    drums: [], hazards: [], cannons: [], mirrors: [], seals: [], ghosts: [], lantern: null, pans: [], dark: !!def.dark,
+    cols: def.map[0].length, checkpoints: [], banks: [] };
+  lv.W = lv.cols * T;
   const pans = {};
   let lift = null;
   def.map.forEach((row, r) => {
     lv.solid[r] = [];
-    for (let c = 0; c < COLS; c++) {
+    for (let c = 0; c < lv.cols; c++) {
       const ch = row[c] || '#';
       lv.solid[r][c] = ch === '#' ? 1 : 0;
-      if (ch === 'S') lv.spawns.push({ x: c * T + (T - PW) / 2, y: (r + 1) * T - PH });
+      if (ch === '!') lv.checkpoints.push({ x: c * T + (T - PW) / 2, y: (r + 1) * T - PH });
+      else if (ch === 'S') lv.spawns.push({ x: c * T + (T - PW) / 2, y: (r + 1) * T - PH });
       else if (ch === 'K') lv.key = { x: c * T + 4, y: r * T + 6 };
       else if (ch === 'R') lv.relic = { x: c * T + 6, y: r * T + 18, w: 20, h: 18 };
       else if (ch === 'D') lv.door = { x: c * T, y: (r + 1) * T - 48, w: 32, h: 48 };
@@ -806,6 +809,8 @@ function parseLevel(def) {
     }
   });
   if (pans.L && pans.R) lv.pans = ['L', 'R'].map(k => ({ side: k, x: pans[k].c0 * T, w: (pans[k].c1 - pans[k].c0 + 1) * T, h: 12, baseY: pans[k].r * T, range: (def.panRange || 3) * T }));
+  // checkpoints come in banks of up to 6 spots; reaching a bank moves everyone's respawn there
+  lv.checkpoints.sort((a, b) => a.x - b.x).forEach(cp => { const b = lv.banks[lv.banks.length - 1]; if (b && cp.x - b.x1 < 4 * T) { b.spots.push(cp); b.x1 = cp.x; } else lv.banks.push({ x0: cp.x, x1: cp.x, spots: [cp] }); });
   if (lift) lv.lift = { x: lift.c0 * T, w: (lift.c1 - lift.c0 + 1) * T, h: 16, baseY: lift.r * T + 16, topY: (def.liftTo || 5) * T };
   return lv;
 }
@@ -828,7 +833,7 @@ function makeWorld(li, roster, total) {
     pans: lv.pans.map(pn => ({ kind: 'lift', pan: pn.side, x: pn.x, y: pn.baseY, w: pn.w, h: pn.h, baseY: pn.baseY, range: pn.range, rx: 0, ry: 0, active: true, n: 0 })),
     cannons: lv.cannons.map(c => ({ ...c, loaded: null, fireT: 0 })),
     lantern: lv.lantern ? { x: lv.lantern.x, y: lv.lantern.y, ox: lv.lantern.x, oy: lv.lantern.y, w: 20, h: 22, holder: null } : null,
-    fireOn: [], ghostOn: [], sealIds: [],
+    fireOn: [], ghostOn: [], sealIds: [], bank: -1,
     groupOpen: {}, gateGrid: [], solids: [],
   };
   buildGateGrid(w);
@@ -851,7 +856,7 @@ function removePlayer(w, id) {
   refreshSolids(w);
 }
 function placeAtSpawn(w, p) {
-  const sp = w.lv.spawns;
+  const sp = w.bank >= 0 ? w.lv.banks[w.bank].spots : w.lv.spawns;
   const used = new Set(w.players.filter(o => o !== p).map(o => o.slot % sp.length));
   let idx = p.slot % sp.length;
   for (let k = 0; k < sp.length; k++) if (!used.has((p.slot + k) % sp.length)) { idx = (p.slot + k) % sp.length; break; }
@@ -865,7 +870,7 @@ function refreshSolids(w) {
 }
 function buildGateGrid(w) {
   const g = [];
-  for (let r = 0; r < ROWS; r++) g[r] = new Array(COLS).fill(0);
+  for (let r = 0; r < ROWS; r++) g[r] = new Array(w.lv.cols).fill(0);
   w.gates.forEach(gt => { if (gt.closed) g[gt.r][gt.c] = 1; });
   w.lv.ghosts.forEach((gh, i) => { if (w.ghostOn && w.ghostOn[i]) g[gh.r][gh.c] = 1; });
   w.lv.seals.forEach(sl => { g[sl.r][sl.c] = 10 + sl.slot; });
@@ -874,7 +879,7 @@ function buildGateGrid(w) {
 function tilesHit(w, x, y, ww, hh, e) {
   const c0 = Math.floor(x / T), c1 = Math.floor((x + ww - 1) / T), r0 = Math.floor(y / T), r1 = Math.floor((y + hh - 1) / T);
   for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
-    if (c < 0 || c >= COLS || r < 0) return true;
+    if (c < 0 || c >= w.lv.cols || r < 0) return true;
     if (r >= ROWS) continue;
     const gg = w.gateGrid[r][c];
     if (w.lv.solid[r][c] || gg === 1) return true;
@@ -899,8 +904,17 @@ function solidAtStrict(w, e, x, y) {
 function ridersOf(w, e) {
   return w.solids.filter(o => o !== e && o.active && o.kind !== 'lift' && o.kind !== 'drum' && o.y + o.h === e.y && o.x < e.x + e.w && o.x + o.w > e.x);
 }
+// the whole order shares one screen: nobody may stretch the group wider than the view
+function tooFar(w, e, s) {
+  let lo = Infinity, hi = -Infinity;
+  for (const o of w.players) if (o !== e && o.active && !o.entered) { lo = Math.min(lo, o.x); hi = Math.max(hi, o.x + o.w); }
+  if (lo === Infinity) return false;
+  const span = Math.max(hi, e.x + e.w) - Math.min(lo, e.x), next = Math.max(hi, e.x + s + e.w) - Math.min(lo, e.x + s);
+  return next > W - 24 && next > span;
+}
 function stepX(w, e, s, depth) {
   depth = depth || 0;
+  if (e.kind === 'player' && w.lv.cols > COLS && tooFar(w, e, s)) return false;
   if (solidAt(w, e, e.x + s, e.y)) return false;
   const riders = depth < 6 ? ridersOf(w, e) : [];
   e.x += s;
@@ -1043,6 +1057,9 @@ function stepWorld(w) {
     }
   });
 
+  // checkpoints: once anyone reaches a bank of candles, fallen doctors come back there
+  w.lv.banks.forEach((b, i) => { if (i > w.bank && w.players.some(p => p.active && !p.entered && p.x >= b.x0 - 8)) { w.bank = i; ev('checkpoint', { x: b.x0 + 13, y: b.spots[0].y }); } });
+
   // key & door
   const K = w.key, D = w.door;
   if (K && !K.used) {
@@ -1142,6 +1159,7 @@ function snapshot(w) {
     lt: w.lantern ? { x: Math.round(w.lantern.x), y: Math.round(w.lantern.y), h: w.lantern.holder } : null,
     fo: w.fireOn.map(b => b ? 1 : 0),
     ic: w.players.filter(p => p.inCannon).map(p => p.id),
+    cp: w.bank,
   };
 }
 
@@ -1255,6 +1273,7 @@ function sfx(e) {
     case 'bounce': tone(120, 0, 0.18, 'sine', mine ? 0.7 : 0.25, 260); break;
     case 'cannon': tone(70, 0, 0.4, 'sawtooth', 0.5, 40); bell(330, 0.05, 0.25); break;
     case 'mirror': [1046, 1318, 1568].forEach((f, i) => tone(f, i * 0.05, 0.3, 'sine', 0.3)); break;
+    case 'checkpoint': [784, 988].forEach((f, i) => tone(f, i * 0.12, 0.5, 'triangle', 0.25)); break;
     case 'relic': [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * 0.08, 0.5, 'sine', 0.5)); bell(392, 0.3, 0.3); break;
     case 'win': bell(147, 0, 0.6); bell(220, 0.6, 0.5); [294, 370, 440, 587].forEach((f, i) => tone(f, 1.1 + i * 0.15, 0.9, 'triangle', 0.4)); break;
   }
@@ -1358,6 +1377,7 @@ function fxEvent(e) {
     case 'bounce': burst(e.x, e.y, 10, '233,220,191', 70, 0.4, 40, 2.2, true); break;
     case 'cannon': burst(e.x, e.y, 30, '180,170,190', 130, 0.8, -20, 3); shake(5); break;
     case 'mirror': burst(e.x, e.y, 18, '180,200,255', 90, 0.6, 0, 2); break;
+    case 'checkpoint': burst(e.x, e.y - 10, 16, '255,210,120', 70, 0.8, -30, 2); break;
     case 'jump': burst(e.x, e.y, 6, '200,190,215', 50, 0.35, 0, 2.2, true); break;
     case 'land': burst(e.x, e.y, 9, '200,190,215', 70, 0.4, 60, 2.6, true); break;
     case 'respawn': burst(e.x, e.y, 18, '170,120,255', 110, 0.7, -30, 2.4); break;
@@ -1426,14 +1446,14 @@ const INK = '#120d18', STONE = '#38313f', CAP = '#6e6479', PARCH = '#e9dcbf';
 const SERIF = 'Georgia,"Palatino Linotype","Book Antiqua",serif';
 function tileLayer(li) {
   if (tileCache[li]) return tileCache[li];
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-  const lv = PARSED[li], S = (r, cc) => r >= 0 && r < ROWS && cc >= 0 && cc < COLS && lv.solid[r][cc];
+  const lv = PARSED[li], c = document.createElement('canvas'); c.width = lv.W; c.height = H; const g = c.getContext('2d');
+  const S = (r, cc) => r >= 0 && r < ROWS && cc >= 0 && cc < lv.cols && lv.solid[r][cc];
   const busy = new Set(), mark = (x, y) => busy.add(`${Math.floor(y / T)},${Math.floor(x / T)}`);
   if (lv.key) mark(lv.key.x, lv.key.y);
   if (lv.door) { mark(lv.door.x, lv.door.y + 40); mark(lv.door.x, lv.door.y + 8); }
   lv.spawns.forEach(s => mark(s.x, s.y)); lv.plates.forEach(p => busy.add(`${p.r},${p.c}`));
   const candles = [];
-  for (let r = 0; r < ROWS; r++) for (let cc = 0; cc < COLS; cc++) {
+  for (let r = 0; r < ROWS; r++) for (let cc = 0; cc < lv.cols; cc++) {
     if (!lv.solid[r][cc]) continue;
     const x = cc * T, y = r * T;
     g.fillStyle = STONE; g.fillRect(x, y, T, T);
@@ -1811,10 +1831,10 @@ function drawCoffin(b) {
   ctx.fillStyle = '#c9a24a'; ctx.fillRect(x + w / 2 - 1, y + 6, 2, 16); ctx.fillRect(x + w / 2 - 6, y + 11, 12, 2);
 }
 const darkCv = document.createElement('canvas'); darkCv.width = W; darkCv.height = H; const darkCtx = darkCv.getContext('2d');
-function drawDarkness(s, lv, t) {
+function drawDarkness(s, lv, t, cx) {
   const g = darkCtx; g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(6,4,12,.94)'; g.fillRect(0, 0, W, H);
   g.globalCompositeOperation = 'destination-out';
-  const hole = (x, y, r) => { const gr = g.createRadialGradient(x, y, r * 0.35, x, y, r); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+  const hole = (x, y, r) => { x -= cx || 0; const gr = g.createRadialGradient(x, y, r * 0.35, x, y, r); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
   if (s.lt) hole(s.lt.x + 10, s.lt.y + 11, LANTERN_R + 20 + Math.sin(t * 9) * 3);
   s.p.forEach(p => { if (!p.e) hole(p.x + 13, p.y + 8, 52); });
   (tileLayer(s.L).candles || []).forEach(c => hole(c.x, c.y - 10, 60));
@@ -1823,13 +1843,49 @@ function drawDarkness(s, lv, t) {
   g.globalCompositeOperation = 'source-over';
   ctx.drawImage(darkCv, 0, 0);
 }
+function drawCheckpoint(b, lit, t) {
+  const x = b.x0 + 13, y = b.spots[0].y + PH;
+  ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.fillStyle = '#4a3f55';
+  ctx.fillRect(x - 2, y - 40, 4, 40); ctx.strokeRect(x - 2, y - 40, 4, 40);
+  ctx.fillRect(x - 9, y - 4, 18, 4);
+  ctx.fillStyle = lit ? '#f6e3b0' : '#8f8578'; ctx.fillRect(x - 4, y - 52, 8, 12); ctx.strokeRect(x - 4, y - 52, 8, 12);
+  if (lit) {
+    const gl = ctx.createRadialGradient(x, y - 58, 0, x, y - 58, 26); gl.addColorStop(0, 'rgba(255,200,110,.5)'); gl.addColorStop(1, 'rgba(255,190,90,0)');
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y - 58, 26, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffb347'; ctx.beginPath(); ctx.ellipse(x, y - 58, 3, 6 + Math.sin(t * 11 + x) * 1, 0, 0, 7); ctx.fill();
+  }
+}
+// arrows at the screen edges when the room goes on past them
+function drawEdgeHints(s, lv, cx, t) {
+  const a = 0.35 + Math.sin(t * 3) * 0.15;
+  ctx.fillStyle = `rgba(246,238,217,${a})`;
+  const arrow = (x, d) => { ctx.beginPath(); ctx.moveTo(x, H / 2 - 14); ctx.lineTo(x + d * 14, H / 2); ctx.lineTo(x, H / 2 + 14); ctx.closePath(); ctx.fill(); };
+  if (cx > 4) arrow(22, -1);
+  if (cx < lv.W - W - 4) arrow(W - 22, 1);
+}
+// the camera follows the middle of the order and never leaves the room
+const CAM = { x: 0, L: -1, t: 0 };
+function updateCam(s, lv, t) {
+  const live = s.p.filter(p => !p.e);
+  let tx = CAM.x;
+  if (live.length) { const lo = Math.min(...live.map(p => p.x)), hi = Math.max(...live.map(p => p.x + PW)); tx = (lo + hi) / 2 - W / 2; }
+  else if (lv.door) tx = lv.door.x + 16 - W / 2;
+  tx = Math.max(0, Math.min(lv.W - W, tx));
+  const dt = Math.min(0.1, Math.max(0, t - CAM.t)); CAM.t = t;
+  if (CAM.L !== s.L) { CAM.L = s.L; CAM.x = tx; }
+  else CAM.x += (tx - CAM.x) * Math.min(1, dt * 5);
+  return Math.round(CAM.x);
+}
 function renderSnap(s, roster, me, t) {
   drawSky(t);
   if (!s) return;
-  const lv = PARSED[s.L], tl = tileLayer(s.L);
+  const lv = PARSED[s.L], tl = tileLayer(s.L), cx = lv.W > W ? updateCam(s, lv, t) : 0;
+  CAM.view = cx;
+  ctx.save(); ctx.translate(-cx, 0);
   ctx.drawImage(tl, 0, 0);
-  drawFog(t);
+  ctx.translate(cx, 0); drawFog(t); ctx.translate(-cx, 0);
   drawFlames(tl.candles, t);
+  lv.banks.forEach((b, i) => drawCheckpoint(b, s.cp >= i, t));
   lv.gates.forEach((g, i) => drawGate(g, s.gs[i], t, !lv.gates.some(o => o.c === g.c && o.r === g.r + 1)));
   lv.drums.forEach(d => drawDrum(d, t));
   lv.hazards.forEach((hz, i) => hz.kind === 'spike' ? drawSpike(hz) : drawFire(hz, !s.fo || s.fo[i], t));
@@ -1863,7 +1919,9 @@ function renderSnap(s, roster, me, t) {
   }
   if (s.k && !s.k.u) drawKey(s.k.x, s.k.y, t, !s.k.h);
   if (s.lt) drawLantern(s.lt.x, s.lt.y, t);
-  if (lv.dark) drawDarkness(s, lv, t);
+  ctx.restore();
+  if (lv.dark) drawDarkness(s, lv, t, cx);
+  if (lv.W > W) drawEdgeHints(s, lv, cx, t);
   const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, W * 0.65);
   vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(5,3,10,.45)');
   ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
@@ -2448,7 +2506,7 @@ function frame(ts) {
   if (G.screen === 'game') s = G.role === 'client' ? lerpSnap() : G.snap;
   ctx.save();
   if (FX.shake > 0.3) { ctx.translate((Math.random() - 0.5) * FX.shake * 2, (Math.random() - 0.5) * FX.shake * 2); FX.shake *= 0.86; } else FX.shake = 0;
-  if (s) { renderSnap(s, G.roster, G.me, t); drawFx(dt); ctx.restore(); updateHud(s); }
+  if (s) { renderSnap(s, G.roster, G.me, t); ctx.translate(-(CAM.view || 0), 0); drawFx(dt); ctx.restore(); updateHud(s); }
   else { drawSky(t); drawMenuBlobs(t); drawFx(dt); ctx.restore(); }
   if ($('scr-look').classList.contains('on')) drawLookPreview(t);
   requestAnimationFrame(frame);

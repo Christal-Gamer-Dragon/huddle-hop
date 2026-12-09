@@ -435,3 +435,107 @@
     S.door('all'),
   ]; };
 })();
+// ---------------- long rooms ----------------
+(function () {
+  const S = BOT.S, { front, back, except, nearest } = BOT, R = window.ROUTES;
+  const keyHeld = W => W.key && (W.key.holder !== null || W.key.used);
+  function kit() {
+    const role = {};
+    const as = name => () => (role[name] === undefined ? -1 : role[name]);
+    const set = (name, f) => S.wait(W => { role[name] = f(W); return true; });
+    const others = (...names) => W => except(...names.map(n => role[n]))(W);
+    return { role, as, set, others };
+  }
+  // 2 · The Portcullis: the old gate dance, then a second gate whose far stone sits on a slab.
+  R[1] = () => { const k = kit(); return [
+    S.walk(0, 355, { tol: 9 }),
+    S.hold(S.walk(0, 355, { tol: 9 }), S.par(S.walk(1, 611), S.walk('rest', 594, { spread: 26 }))),
+    S.hold(S.walk(1, 611), S.walk(0, 741)),
+    k.set('H', front(0)), S.walk(k.as('H'), 963, { tol: 6 }),
+    S.hold(S.walk(k.as('H'), 963, { tol: 6 }), S.seq(
+      S.walkList(k.others("H"), [1124, 1450, 1480, 1510, 1540]),
+      k.set('T', W => nearest(1124, [k.role.H])(W)), S.leap(k.as('T'), 1219, 448, 4, 6))),
+    S.hold(S.walk(k.as("T"), 1219, { tol: 6 }), S.walk(k.as("H"), 1415)),
+    S.walk(k.as("T"), 1385),
+    k.set('A', W => nearest(1635, [])(W)), S.walk(k.as('A'), 1635),
+    k.set('U', W => nearest(1635, [k.role.A])(W)), S.stack(k.as('U'), k.as('A')),
+    S.climb(k.as('U'), 1700, 416), S.climb(k.as('U'), 1765, 416), S.wait(keyHeld),
+    S.door('all'),
+  ]; };
+  // 4 · The Bell Tower: key, lift, along the walkway, drop down and push the reliquary to the last ledge.
+  R[3] = () => { const k = kit(); return [
+    S.par(S.walk(1, 548), S.walk('rest', 470)),
+    S.stack(0, 1), S.climb(0, 600, 416), S.climb(0, 650, 416), S.wait(keyHeld),
+    S.walk('all', 70, { dir: 1, spread: 30 }),
+    S.wait(W => W.lift.y === W.lift.topY),
+    S.walkList('all', [1368, 1396, 1424, 1452, 1480, 1508]),
+    S.push('all', 1, W => W.boxes[0].x >= 1664),
+    S.door('all'),
+  ]; };
+  // 6 · The Sepulchre: reliquary into the trench, key from the slab, the stones, then the lift.
+  R[5] = () => { const k = kit(); return [
+    S.walk('all', 229, { spread: 28 }),
+    S.push('all', 1, W => W.boxes[0].x >= 384), S.wait(W => W.boxes[0].y >= 448),
+    S.walkList('all', [530, 558, 586, 614, 642, 670]),
+    k.set('B', front(0)), k.set('A', front(1)),
+    S.walk(k.as('B'), 740), S.stack(k.as('A'), k.as('B')), S.leap(k.as('A'), 800, 320, 4, 12), S.wait(keyHeld),
+    S.walk(k.as('A'), 905),
+    k.set('X', front(0)), S.walk(k.as('X'), 1155, { tol: 9 }),
+    S.hold(S.walk(k.as('X'), 1155, { tol: 9 }), S.seq(k.set('Y', W => nearest(1379, [k.role.X])(W)), S.walk(k.as('Y'), 1379, { tol: 9 }))),
+    S.hold(S.walk(k.as('Y'), 1379, { tol: 9 }), S.walkList(k.others('Y'), [1520, 1550, 1580, 1610, 1640])),
+    S.walk(k.as('Y'), 1490),
+    S.wait(W => W.lift.y === W.lift.topY),
+    S.door('all'),
+  ]; };
+})();
+(function () {
+  const S = BOT.S, { front, back, except, nearest } = BOT, R = window.ROUTES;
+  const keyHeld = W => W.key && (W.key.holder !== null || W.key.used);
+  function kit() {
+    const role = {}, done = new Set();
+    const as = name => () => (role[name] === undefined ? -1 : role[name]);
+    const set = (name, f) => S.wait(W => { role[name] = f(W); return true; });
+    const others = (...names) => W => except(...names.map(n => role[n]))(W);
+    function each(chooser, stepsFor) {
+      const out = [];
+      for (let k = 0; k < 6; k++) {
+        const nm = 'each' + k + '_' + Math.random();
+        out.push(S.wait(W => { const left = W.players.map((_, i) => i).filter(i => !done.has(i)); role[nm] = k < W.players.length && left.length ? chooser(W, left) : -1; if (role[nm] >= 0) done.add(role[nm]); return true; }));
+        stepsFor(as(nm), k).forEach(st => out.push(() => (role[nm] < 0 ? true : st())));
+      }
+      out.push(S.wait(() => { done.clear(); return true; }));
+      return out;
+    }
+    const rightmost = (W, left) => left.sort((a, b) => W.players[b].x - W.players[a].x)[0];
+    const closestTo = x => (W, left) => left.sort((a, b) => Math.abs(W.players[a].x - x) - Math.abs(W.players[b].x - x))[0];
+    return { role, as, set, others, each, rightmost, closestTo };
+  }
+  const old = { 7: R[7], 9: R[9], 11: R[11] };
+  const withoutDoor = steps => steps.slice(0, -1);
+  // 8 · Toll the Bell: the old room, then one by one onto the drum, up the bell wall and across the beams.
+  R[7] = () => { const k = kit(); return [
+    ...withoutDoor(old[7]()),
+    S.walkList('all', [880, 908, 936, 964, 992, 1020]),
+    ...k.each(k.rightmost, (i, n) => [S.walk(i, 1680 + n * 28)]),
+    S.door('all'),
+  ]; };
+  // 10 · Double Bounce: the old room, then along the high walk, down into the hall and one more pair of stones.
+  R[9] = () => { const k = kit(); return [
+    ...withoutDoor(old[9]()),
+    k.set('X', front(0)), S.walk(k.as('X'), 1283, { tol: 9 }),
+    S.hold(S.walk(k.as('X'), 1283, { tol: 9 }), S.walkList(k.others('X'), [1545, 1603, 1640, 1668, 1696])),
+    k.set('Y', W => nearest(1603, [k.role.X])(W)),
+    S.hold(S.walk(k.as('Y'), 1603, { tol: 9 }), S.walk(k.as('X'), 1560)),
+    S.door('all'),
+  ]; };
+  // 12 · Belfry Summit: lift and key as before, then drum to beam to drum to the summit, one at a time.
+  R[11] = () => { const k = kit(); const o = old[11](); return [
+    S.walk('all', 70, { dir: 1, spread: 30 }),
+    S.wait(W => W.lift.y === W.lift.topY),
+    k.set('B', front(0)), k.set('A', front(1)),
+    S.walk(k.as('B'), 708), S.stack(k.as('A'), k.as('B')), S.leap(k.as('A'), 770, 192, 4, 8), S.wait(keyHeld),
+    S.walkList('all', [1000, 1028, 1056, 1084, 1112, 1140]),
+    ...k.each(k.rightmost, (i, n) => [S.walk(i, 1219), S.leap(i, 1300, 192, 4, 4), S.walk(i, 1443), S.leap(i, 1600 + n * 28, 96, 4, 4)]),
+    S.door('all'),
+  ]; };
+})();
