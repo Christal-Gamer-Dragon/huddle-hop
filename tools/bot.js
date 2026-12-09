@@ -41,7 +41,7 @@
     if (!noHop && m.jt < 4 && ground(i) && Math.abs(dx) > 24) {
       const d = Math.sign(dx), px = d > 0 ? p.x + p.w + 3 : p.x - 4, fy = p.y + p.h;
       const support = tilesHit(W, px, fy, 1, 40, p) || W.solids.some(o => o !== p && o.active && ov(px, fy, 1, 40, o));
-      const hz = W.lv.hazards.some((h, k) => W.fireOn[k] !== false && ov(px - (d > 0 ? 0 : 14), p.y, 15, p.h + 20, h));
+      const hz = W.lv.hazards.some((h, k) => (W.fireOn[k] !== false || h.kind === 'fire') && ov(px - (d > 0 ? 0 : 14), p.y, 15, p.h + 20, h));
       let jump = hz;
       if (!support && !hz) {
         // step off unless the landing below is deadly (spikes, fire or a bottomless drop)
@@ -57,10 +57,11 @@
     // each selected doctor walks to x, spread out behind each other (dir -1 = line up to the left)
     walk(s, x, o) {
       o = o || {}; const tol = o.tol || 3, spread = o.spread === undefined ? 30 : o.spread, dir = o.dir || -1, key = 'w' + Math.random();
-      let plan = null;
+      let plan = null, xf = null;
       return () => {
+        if (typeof xf === 'function' && plan && plan.length === 1) plan[0][1] = xf(W);  // keep chasing a moving target
         if (!plan) {
-          if (typeof x === 'function') x = x(W);
+          if (typeof x === 'function') { xf = x; x = x(W); }
           // keep the crew's left-to-right order so nobody has to climb over anybody
           const ids = sel(s), targets = ids.map((_, k) => x + dir * k * spread).sort((a, b) => a - b);
           const byX = ids.slice().sort((a, b) => P(a).x - P(b).x);
@@ -101,6 +102,19 @@
         if (t < 28) { inp[i].j = t > 3 && t < 24 ? 1 : 0; if (t > 3 + (delay || 0)) { if (x < p.x) inp[i].l = 1; else inp[i].r = 1; } return false; }
         walkCtl(i, x, tol || 4, key);
         return p.y + p.h === feetY && Math.abs(p.x - x) <= (tol || 4) + 2 && ground(i);
+      };
+    },
+    // walk into a bell cannon and press down until inside
+    load(iR, ci) {
+      const key = 'ld' + Math.random(); let i;
+      return () => {
+        if (i === undefined) i = one(iR);
+        if (i < 0 || i >= N()) return true;
+        const p = P(i), c = W.cannons[ci || 0];
+        if (p.inCannon) return true;
+        walkCtl(i, c.x + 3, 4, key);
+        if (ov(p.x, p.y, p.w, p.h, c) && ground(i) && F % 6 < 3) inp[i].d = 1;
+        return false;
       };
     },
     push(s, dir, cond) { return () => { sel(s).forEach(i => { if (dir < 0) inp[i].l = 1; else inp[i].r = 1; }); return cond(W); }; },

@@ -277,3 +277,88 @@
     S.door('all'),
   ]; };
 })();
+(function () {
+  const S = BOT.S, { front, back, except, nearest } = BOT, R = window.ROUTES;
+  const keyHeld = W => W.key && (W.key.holder !== null || W.key.used);
+  function kit() {
+    const role = {}, done = new Set();
+    const as = name => () => (role[name] === undefined ? -1 : role[name]);
+    const set = (name, f) => S.wait(W => { role[name] = f(W); return true; });
+    function each(chooser, stepsFor) {
+      const out = [];
+      for (let k = 0; k < 6; k++) {
+        const nm = 'each' + k + '_' + Math.random();
+        out.push(S.wait(W => { const left = W.players.map((_, i) => i).filter(i => !done.has(i)); role[nm] = k < W.players.length && left.length ? chooser(W, left) : -1; if (role[nm] >= 0) done.add(role[nm]); return true; }));
+        stepsFor(as(nm), k).forEach(st => out.push(() => (role[nm] < 0 ? true : st())));
+      }
+      out.push(S.wait(() => { done.clear(); return true; }));
+      return out;
+    }
+    const closestTo = x => (W, left) => left.sort((a, b) => Math.abs(W.players[a].x - x) - Math.abs(W.players[b].x - x))[0];
+    const not = (name, chooser) => (W, left) => { const l = left.filter(i => i !== role[name]); return l.length ? chooser(W, l) : -1; };
+    return { role, as, set, each, closestTo, not };
+  }
+  const landedPast = (who, x) => W => { const p = W.players[who()]; return p && !p.inCannon && p.x > x && !!solidAt(W, p, p.x, p.y + 1); };
+
+  // 19 · The Powder Room
+  R[18] = () => { const k = kit(); return [
+    k.set('F', back(0)),
+    S.walk(k.as('F'), 35, { tol: 6 }),
+    S.hold(S.walk(k.as('F'), 35, { tol: 6 }), S.seq(...k.each(k.not('F', k.closestTo(163)), (i, n) => [S.load(i), S.wait(landedPast(i, 560)), S.walk(i, 900 - n * 28)]))),
+    S.walk(k.as('F'), W => W.boxes[0].x + 32),
+    S.push(k.as('F'), -1, W => W.boxes[0].x <= 34),
+    S.load(k.as('F')), S.wait(landedPast(k.as('F'), 560)),
+    S.door('all'),
+  ]; };
+  // 20 · Fire at Will
+  R[19] = () => { const k = kit(); return [
+    k.set('P', front(0)),
+    S.walk(k.as('P'), 227, { tol: 9 }),
+    S.walkList('all', [650, 676, 702, 728, 754, 780]),
+    k.set('B', W => nearest(804, [])(W)), k.set('A', W => nearest(804, [k.role.B])(W)),
+    S.walk(k.as('B'), 804), S.stack(k.as('A'), k.as('B')), S.climb(k.as('A'), 850, 416), S.climb(k.as('A'), 872, 416), S.wait(keyHeld),
+    S.door('all'),
+  ]; };
+  // 21 · The Last Grain
+  R[20] = () => { const k = kit(); return [
+    k.set('B', back(0)), k.set('A', back(1)),
+    S.walk(k.as('B'), 98), S.stack(k.as('A'), k.as('B')), S.climb(k.as('A'), 40, 416), S.wait(keyHeld),
+    k.set('P', W => nearest(323, [])(W)),
+    S.walk(k.as('P'), 323, { tol: 9 }),
+    S.walkList('all', [750, 776, 802, 828, 854, 880]),
+    S.door('all'),
+  ]; };
+  // 22 · The Gauntlet
+  R[21] = () => { const k = kit(); return [
+    k.set('B', front(0)), k.set('A', front(1)),
+    S.walk(k.as('B'), 387), S.leap(k.as('B'), 490, 352), S.walk(k.as('B'), 612),
+    S.walk(k.as('A'), 387), S.leap(k.as('A'), 490, 352), S.walk(k.as('A'), 560),
+    S.stack(k.as('A'), k.as('B')),
+    S.leap(k.as('A'), W => W.players[k.role.B].x, W => W.players[k.role.B].y, 6),
+    S.wait(W => W.plates.some(p => p.latch && p.on)), S.wait(keyHeld),
+    S.door('all'),
+  ]; };
+  // 23 · Volley
+  R[22] = () => { const k = kit(); return [
+    k.set('F', front(0)),
+    S.walk(k.as('F'), 259, { tol: 9 }),
+    S.hold(S.walk(k.as('F'), 259, { tol: 9 }), S.seq(...k.each(k.not('F', k.closestTo(355)), (i, n) => [S.load(i), S.wait(landedPast(i, 740)), S.walk(i, 760 + n * 26)]))),
+    S.walk(k.as('F'), W => W.boxes[0].x - 27),
+    S.push(k.as('F'), 1, W => W.boxes[0].x >= 236),
+    S.load(k.as('F')), S.wait(landedPast(k.as('F'), 740)),
+    S.door('all'),
+  ]; };
+  // 24 · The Siege Gate
+  R[23] = () => { const k = kit(); return [
+    k.set('P', front(0)),
+    S.walk(k.as('P'), 227, { tol: 9 }),
+    S.walkList('all', [476, 502, 528, 554, 630, 656]),
+    k.set('F', W => nearest(451, [])(W)),
+    S.walk(k.as('F'), 451, { tol: 6 }),
+    S.hold(S.walk(k.as('F'), 451, { tol: 6 }), S.seq(...k.each(k.not('F', k.closestTo(675)), (i, n) => [S.load(i), S.wait(landedPast(i, 830)), S.door(i)]))),
+    S.walk(k.as('F'), W => W.boxes[0].x + 32),
+    S.push(k.as('F'), -1, W => W.boxes[0].x <= 450),
+    S.load(k.as('F')), S.wait(landedPast(k.as('F'), 830)),
+    S.door('all'),
+  ]; };
+})();

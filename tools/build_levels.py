@@ -148,6 +148,63 @@ put(g, 18, 15, 'D'); put(g, 26, 7, 'R')
 spawns(g, 1, 15)
 add('The Charnel House', 'A coffin for the stone, a coffin for the climb.', g)
 
+# ================= THE ARMORY =================
+# ---------------- 19 · The Powder Room ----------------
+g = room()
+put(g, 1, 15, 'f'); put(g, 3, 15, 'c'); put(g, 5, 15, '@')
+fill(g, 12, 16, 15, 15, 'X'); put(g, 26, 15, 'D'); put(g, 22, 11, 'R')
+spawns(g, 6, 15)
+add('The Powder Room', 'Climb into the bell cannon with ⬇. A friend on the fuse stone fires it. The last one shoves the coffin onto the stone.', g)
+
+# ---------------- 20 · Fire at Will ----------------
+g = room()
+put(g, 7, 15, 'h')
+for c in (9, 13, 17): put(g, c, 15, 'F')
+fill(g, 19, 19, 1, 9); fill(g, 19, 19, 10, 15, 'H')
+fill(g, 26, 28, 13, 15); put(g, 27, 12, 'K'); put(g, 22, 15, 'D'); put(g, 21, 11, 'R')
+spawns(g, 1, 15)
+add('Fire at Will', 'The hourglass stone opens the gate for a few seconds. Hop the braziers and hurry.', g, hourglass=7, fireCycle=2.4)
+
+# ---------------- 21 · The Last Grain ----------------
+g = room()
+fill(g, 1, 2, 13, 15); put(g, 1, 12, 'K')
+put(g, 10, 15, 'h'); fill(g, 13, 14, 14, 15); fill(g, 18, 19, 15, 15, 'X'); put(g, 21, 15, 'h')
+fill(g, 22, 22, 1, 9); fill(g, 22, 22, 10, 15, 'H')
+put(g, 27, 15, 'D'); put(g, 7, 11, 'R')
+spawns(g, 3, 15)
+add('The Last Grain', 'Five seconds of sand. Step on the second hourglass on the way to buy more time.', g, hourglass=5)
+
+# ---------------- 22 · The Gauntlet ----------------
+g = room()
+put(g, 8, 15, 'F'); put(g, 12, 15, 'J')
+fill(g, 14, 22, 11, 11)                                  # walkway
+put(g, 19, 6, 'q')                                       # lever hanging above the walkway: stack and jump to hit it
+put(g, 16, 10, 'K'); put(g, 16, 15, 'F')
+fill(g, 25, 25, 1, 9); fill(g, 25, 25, 10, 15, 'Q')
+put(g, 27, 15, 'D'); put(g, 5, 11, 'R')
+spawns(g, 1, 15)
+add('The Gauntlet', 'Two doctors bounce up to the walkway. One stands on the other and jumps to pull the hanging lever.', g, latch=['q'], fireCycle=2.4)
+
+# ---------------- 23 · Volley ----------------
+g = room()
+fill(g, 7, 11, 14, 15)                                   # raised gun deck (2 tiles)
+put(g, 8, 13, 'c'); put(g, 9, 13, 'f'); put(g, 11, 13, '@')
+fill(g, 12, 22, 15, 15, 'X')                             # long spiked moat
+put(g, 27, 15, 'D'); put(g, 25, 11, 'R')
+spawns(g, 1, 15)
+add('Volley', 'Fire from the gun deck to clear the long moat. A coffin lights the fuse for the last doctor.', g)
+
+# ---------------- 24 · The Siege Gate ----------------
+g = room()
+put(g, 7, 15, 'h'); put(g, 8, 15, 'F'); put(g, 12, 15, 'F')
+fill(g, 13, 13, 1, 9); fill(g, 13, 13, 10, 15, 'H')
+put(g, 14, 15, 'f'); put(g, 18, 15, 'c'); put(g, 21, 15, '@')
+fill(g, 22, 25, 15, 15, 'X')
+fill(g, 26, 27, 11, 11); put(g, 26, 6, 'R')
+put(g, 28, 15, 'D')
+spawns(g, 1, 15)
+add('The Siege Gate', 'Beat the hourglass past the braziers, then fire the whole order over the moat.', g, hourglass=8, fireCycle=2.4)
+
 if __name__ == '__main__':
     path = '/home/claude/huddle-hop/index.html'
     s = open(path).read()
