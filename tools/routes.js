@@ -694,6 +694,8 @@
   const keyHeld = W => W.key && (W.key.holder !== null || W.key.used);
   const lanternHolder = W => W.players.findIndex(p => p.id === W.lantern.holder);
   const plateOn = g => W => W.plates.some(p => p.g === g && p.on);
+  const holderIdx = W => W.key ? W.players.findIndex(p => p.id === W.key.holder) : -1;
+  const landedPast = (who, x) => W => { const p = W.players[who()]; return p && !p.inCannon && p.x > x && !!solidAt(W, p, p.x, p.y + 1); };
   function kit() {
     const role = {}, done = new Set();
     const as = name => () => (role[name] === undefined ? -1 : role[name]);
@@ -756,9 +758,16 @@
     S.walkList('all', [1040, 1080, 1120, 1160, 1220, 1260]),
     k.set('T', () => 1), k.set('B', W => nearest(1155, [1])(W)),
     S.walk(k.as('B'), 1148), S.stack(k.as('T'), k.as('B')), S.leap(k.as('T'), 1190, 320, 4, 12), S.mirror(k.as('T')),
-    S.walk(k.as('T'), 1795),
+    S.walk(k.as('T'), 1860), S.walk(k.as('T'), 1795),
     S.hold(S.walk(k.as('T'), 1795), S.seq(S.wait(plateOn('h')), S.walkList(W => except(1)(W), [1400, 1430, 1460, 1490, 1520]))),
-    S.walk(k.as('T'), 1650),
+    S.walk(k.as('T'), 1880),
+    S.walkList('all', [1960, 1988, 2016, 2044, 2072, 2100]),
+    k.set('F', W => { const h = holderIdx(W); return front(0)(W) === h ? front(1)(W) : front(0)(W); }),
+    S.walk(k.as('F'), 2281, { tol: 3 }),
+    S.hold(S.walk(k.as('F'), 2281, { tol: 3 }), S.seq(...k.each(k.notIn(['F'], (W, left) => left.includes(holderIdx(W)) ? holderIdx(W) : k.closestTo(2280)(W, left)),
+      (i, n) => [S.load(i), S.wait(landedPast(i, 2760)), S.door(i)]))),
+    S.walk(k.as('F'), W => W.boxes[1].x + 32), S.push(k.as('F'), -1, W => W.boxes[1].x <= 2274),
+    S.load(k.as('F')), S.wait(landedPast(k.as('F'), 2760)),
     S.door('all'),
   ]; };
 })();

@@ -30,7 +30,7 @@ There's also **Same-screen co-op** for up to 4 players on one keyboard (WASD, ar
 
 ## The rooms
 
-Thirty rooms in five wings. In every wing the 2nd, 4th and 6th rooms are long, two screens wide: the camera follows the order, nobody can run off the edge of the screen, and candle checkpoints bring fallen doctors back nearby. Every room is checked by a bot crew with 2, 3, 4 and 6 doctors, so any group size can clear it.
+Thirty rooms in five wings. In every wing the 2nd, 4th and 6th rooms are long, two screens wide, and the Cathedral of Ash finale is three: the camera follows the order, nobody can run off the edge of the screen, and candle checkpoints bring fallen doctors back nearby. Every room is checked by a bot crew with 2, 3, 4 and 6 doctors, so any group size can clear it.
 
 - **The Crypt (1–6):** stacking on hats, pressure stones, the reliquary, the chain lift, levers and a spiked trench.
 - **The Belfry (7–12):** bone drums that bounce you high when you hold jump, and gates that need stones held on both sides.

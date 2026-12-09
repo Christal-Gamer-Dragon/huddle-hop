@@ -342,9 +342,9 @@ put(g, 25, 12, 'D'); fill(g, 27, 28, 10, 12); put(g, 27, 9, 'K'); put(g, 24, 8, 
 spawns(g, 1, 12)
 add('Into the Dark', 'No light but the lantern. Cross together, then push the coffin onto the stone to hold the gate.', g, dark=True)
 
-# ---------------- 30 · Cathedral of Ash (two screens) ----------------
-g = room(60)
-fill(g, 1, 58, 13, 15)
+# ---------------- 30 · Cathedral of Ash (three screens) ----------------
+g = room(90)
+fill(g, 1, 88, 13, 15)
 alcove(g, 7, 12, 'p'); put(g, 9, 12, '1')
 fill(g, 12, 12, 1, 6); fill(g, 12, 12, 7, 12, 'P')
 put(g, 13, 12, 'O')
@@ -354,11 +354,16 @@ fill(g, 24, 24, 1, 8); fill(g, 24, 24, 9, 12, 'Q')
 put(g, 25, 12, 'J'); fill(g, 26, 31, 9, 12); put(g, 26, 8, 'K'); put(g, 27, 4, 'R')   # the drum ledge runs on as a high walk
 for c in range(33, 36): put(g, c, 12, '!')
 fill(g, 37, 38, 10, 10); put(g, 37, 9, 'm')               # mirror on a floating slab (needs a stack)
-fill(g, 41, 41, 1, 9); fill(g, 41, 41, 10, 12, 'H')       # the last wall, an hourglass gate
-put(g, 43, 12, 'n'); put(g, 50, 12, 'D')
-fill(g, 55, 58, 11, 11); put(g, 55, 12, '2'); put(g, 56, 12, 'h')   # the hourglass behind the second seal
+fill(g, 41, 41, 1, 9); fill(g, 41, 41, 10, 12, 'H')       # an hourglass gate across the nave
+put(g, 43, 12, 'n')
+alcove(g, 55, 12, 'h'); put(g, 57, 12, '2')               # the hourglass behind the second seal
+for c in range(61, 67): put(g, c, 12, '!')
+put(g, 68, 12, 'F')                                      # an ever-burning brazier
+fill(g, 70, 70, 11, 12); put(g, 71, 12, 'f'); put(g, 73, 12, 'c'); put(g, 75, 12, '@')
+fill(g, 77, 85, 12, 12, 'X')                             # the last moat
+put(g, 87, 12, 'D')
 spawns(g, 1, 12)
-add('Cathedral of Ash', 'Everything you have learned, one last time: the seal, the lantern, the coffin, the drum, the mirror and the hourglass.', g, latch=['p'], dark=True, hourglass=9)
+add('Cathedral of Ash', 'Everything you have learned, one last time: the seal, the lantern, the coffin, the drum, the mirror, the hourglass and the bell cannon.', g, latch=['p'], dark=True, hourglass=9)
 
 if __name__ == '__main__':
     path = '/home/claude/huddle-hop/index.html'
