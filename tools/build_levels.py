@@ -205,6 +205,70 @@ put(g, 28, 15, 'D')
 spawns(g, 1, 15)
 add('The Siege Gate', 'Beat the hourglass past the braziers, then fire the whole order over the moat.', g, hourglass=8, fireCycle=2.4)
 
+# ================= THE CATACOMBS =================
+# ---------------- 25 · Lantern Light ----------------
+g = room()
+fill(g, 1, 7, 13, 15); fill(g, 20, 28, 13, 15)          # two floors over a spiked pit
+for c in range(8, 20): put(g, c, 13, 'g'); put(g, c, 15, 'X')
+put(g, 7, 12, 'O'); put(g, 24, 12, 'K'); put(g, 27, 12, 'D'); put(g, 22, 8, 'R')
+spawns(g, 1, 12)
+add('Lantern Light', 'Ghost stones are only solid in lantern light. Whoever holds the lantern leads, and everyone stays close.', g)
+
+# ---------------- 26 · The Looking Glass ----------------
+g = room()
+fill(g, 15, 15, 1, 9); fill(g, 15, 15, 10, 15, 'P')     # the wall that splits the hall, gate at the bottom
+fill(g, 1, 3, 13, 15); put(g, 2, 12, 'm')               # mirror on a ledge by the west wall (needs a stack)
+put(g, 17, 15, 'n'); put(g, 20, 15, 'D'); put(g, 23, 15, 'p')
+fill(g, 25, 28, 13, 15); put(g, 27, 12, 'K'); put(g, 22, 11, 'R')
+spawns(g, 5, 15)
+add('The Looking Glass', 'Lift a friend to the mirror and press ⬇ to step through. The stone on the far side opens the wall.', g)
+
+# ---------------- 27 · Seven Seals ----------------
+g = room()
+def alcove(g, c, r, inside):                             # wall, prize, seal facing right, under a roof
+    put(g, c, r, '#'); put(g, c + 1, r, inside); fill(g, c, c + 2, r - 1, r - 1)
+alcove(g, 8, 15, 'p'); put(g, 10, 15, '1')
+fill(g, 13, 13, 1, 9); fill(g, 13, 13, 10, 15, 'P')
+alcove(g, 15, 15, 'q'); put(g, 17, 15, '2')
+fill(g, 20, 20, 1, 9); fill(g, 20, 20, 10, 15, 'Q')
+alcove(g, 22, 15, 'K'); put(g, 24, 15, '3')
+put(g, 27, 15, 'D'); put(g, 23, 9, 'R')
+spawns(g, 1, 15)
+add('Seven Seals', 'A seal opens only for the doctor of its color. Each one holds a lever, or the key.', g, latch=['p', 'q'])
+
+# ---------------- 28 · Hall of Mirrors ----------------
+g = room()
+fill(g, 1, 3, 13, 15); put(g, 2, 12, 'm')               # mirror ledge by the west wall
+fill(g, 12, 12, 1, 9); fill(g, 12, 12, 10, 15, 'H')      # hourglass gate
+put(g, 13, 8, '#'); fill(g, 16, 28, 8, 8)                # gallery with a drop hole at 14-15
+put(g, 20, 7, 'n'); fill(g, 26, 28, 6, 6); put(g, 26, 7, '2'); put(g, 27, 7, 'h')
+fill(g, 26, 28, 13, 15); put(g, 27, 12, 'K'); put(g, 21, 15, 'D'); put(g, 18, 11, 'R')
+spawns(g, 4, 15)
+add('Hall of Mirrors', 'Only one color may reach the hourglass. Lift that doctor to the mirror, then run when the sand falls.', g, hourglass=9)
+
+# ---------------- 29 · Into the Dark ----------------
+g = room()
+fill(g, 1, 7, 13, 15); fill(g, 13, 28, 13, 15)
+for c in range(8, 13): put(g, c, 13, 'g'); put(g, c, 15, 'X')
+put(g, 7, 12, 'O'); put(g, 17, 12, 'c'); put(g, 19, 12, 'p')
+fill(g, 20, 20, 1, 8); fill(g, 20, 20, 9, 12, 'P')
+put(g, 25, 12, 'D'); fill(g, 27, 28, 10, 12); put(g, 27, 9, 'K'); put(g, 24, 8, 'R')
+spawns(g, 1, 12)
+add('Into the Dark', 'No light but the lantern. Cross together, then push the coffin onto the stone to hold the gate.', g, dark=True)
+
+# ---------------- 30 · Cathedral of Ash ----------------
+g = room()
+fill(g, 1, 28, 13, 15)
+alcove(g, 7, 12, 'p'); put(g, 9, 12, '1')
+fill(g, 12, 12, 1, 6); fill(g, 12, 12, 7, 12, 'P')
+put(g, 13, 12, 'O')
+for c in range(14, 20): put(g, c, 13, 'g'); put(g, c, 14, '.'); put(g, c, 15, 'X')
+put(g, 21, 12, 'c'); put(g, 23, 12, 'q')
+fill(g, 24, 24, 1, 8); fill(g, 24, 24, 9, 12, 'Q')
+put(g, 25, 12, 'J'); fill(g, 26, 28, 9, 12); put(g, 26, 8, 'K'); put(g, 28, 8, 'D'); put(g, 27, 4, 'R')
+spawns(g, 1, 12)
+add('Cathedral of Ash', 'Everything you have learned, one last time. The seal, the lantern, the coffin, the drum.', g, latch=['p'], dark=True)
+
 if __name__ == '__main__':
     path = '/home/claude/huddle-hop/index.html'
     s = open(path).read()

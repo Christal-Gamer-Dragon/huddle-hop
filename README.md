@@ -30,11 +30,15 @@ There's also **Same-screen co-op** for up to 4 players on one keyboard (WASD, ar
 
 ## The rooms
 
-1. **The Crypt Stair**: climb on a friend's hat to reach the skeleton key.
-2. **The Portcullis**: pressure stones hold the gate only while someone stands on them.
-3. **The Reliquary**: the iron-bound chest needs every doctor pushing at once.
-4. **The Bell Tower**: the chain lift rises only when the whole order is aboard.
-5. **The Chapter House**: everything at once, plus a lever that stays thrown.
+Thirty rooms in five wings. Every room is checked by a bot crew with 2, 3, 4 and 6 doctors, so any group size can clear it.
+
+- **The Crypt (1–6):** stacking on hats, pressure stones, the reliquary, the chain lift, levers and a spiked trench.
+- **The Belfry (7–12):** bone drums that bounce you high when you hold jump, and gates that need stones held on both sides.
+- **The Ossuary (13–18):** coffins to push into steps or onto stones, and a weighing scale that lifts one side.
+- **The Armory (19–24):** bell cannons fired from a fuse stone, hourglass gates and fire braziers.
+- **The Catacombs (25–30):** ghost stones that are solid only in lantern light, mirrors you step through with ⬇, colored seals that open for one doctor each, rooms in total darkness, and the Cathedral of Ash finale.
+
+![A seal opens only for the doctor of its color](docs/seals.png)
 
 ![Pushing the reliquary in the Cathedral of Ash](docs/cathedral.png)
 

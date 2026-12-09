@@ -22,7 +22,7 @@
     if (m.jt > 0) { m.jt--; if (m.jt > 3 && m.jt < 27) inp[i].j = 1; }
     // bouncing on a drum toward somewhere else: hold jump for full height, like the hint says
     const onDrum = W.drums.some(d => p.x + p.w > d.x && p.x < d.x + d.w && p.y + p.h <= d.y + 2 && p.y + p.h > d.y - 240);
-    if (onDrum && Math.abs(tx - p.x) > tol + 6) inp[i].j = 1;
+    if (onDrum && Math.abs(tx - p.x) > tol + 6 && m.jt < 27) inp[i].j = 1;
     if (Math.abs(dx) <= tol) { m.st = 0; if (ground(i)) { m.ok++; return m.ok > 3; } return false; }
     m.ok = 0;
     const near = Math.abs(dx) < 14 && Math.abs(p.vx) > 70 && Math.sign(p.vx) === Math.sign(dx);
@@ -114,6 +114,19 @@
         if (p.inCannon) return true;
         walkCtl(i, c.x + 3, 4, key);
         if (ov(p.x, p.y, p.w, p.h, c) && ground(i) && F % 6 < 3) inp[i].d = 1;
+        return false;
+      };
+    },
+    // step into the nearest mirror and press down until it carries you to its twin
+    mirror(iR) {
+      const key = 'mr' + Math.random(); let i, m, x0;
+      return () => {
+        if (i === undefined) { i = one(iR); const p = P(i); m = W.lv.mirrors.slice().sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0]; x0 = p.x; }
+        if (i < 0 || i >= N()) return true;
+        const p = P(i);
+        if (ov(p.x, p.y, p.w, p.h, m)) x0 = 'at'; else if (x0 === 'at' && Math.hypot(p.x - m.x, p.y - m.y) > 96) return true;
+        walkCtl(i, m.x + 3, 4, key);
+        if (ov(p.x, p.y, p.w, p.h, m) && ground(i) && F % 6 < 3) inp[i].d = 1;
         return false;
       };
     },

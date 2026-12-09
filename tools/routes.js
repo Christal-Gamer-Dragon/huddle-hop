@@ -362,3 +362,76 @@
     S.door('all'),
   ]; };
 })();
+(function () {
+  const S = BOT.S, { front, back, except, nearest } = BOT, R = window.ROUTES;
+  const keyHeld = W => W.key && (W.key.holder !== null || W.key.used);
+  const lanternHolder = W => W.players.findIndex(p => p.id === W.lantern.holder);
+  const plateOn = g => W => W.plates.some(p => p.g === g && p.on);
+  function kit() {
+    const role = {};
+    const as = name => () => (role[name] === undefined ? -1 : role[name]);
+    const set = (name, f) => S.wait(W => { role[name] = f(W); return true; });
+    return { role, as, set };
+  }
+  // 25 · Lantern Light: the front doctor takes the lantern and the order crosses close behind.
+  R[24] = () => { const k = kit(); return [
+    S.walk('all', 236, { spread: 28 }),
+    S.wait(W => W.lantern.holder !== null),
+    S.walk('all', 790, { spread: 28 }),
+    S.wait(keyHeld),
+    S.door('all'),
+  ]; };
+  // 26 · The Looking Glass: a stack reaches the mirror, the climber steps through and holds the far stone.
+  R[25] = () => { const k = kit(); return [
+    k.set('B', back(0)), k.set('A', back(1)),
+    S.walk(k.as('B'), 131), S.stack(k.as('A'), k.as('B')), S.climb(k.as('A'), 70, 416), S.mirror(k.as('A')),
+    S.walk(k.as('A'), 739, { tol: 6 }),
+    S.hold(S.walk(k.as('A'), 739, { tol: 6 }), S.walkList(W => except(k.role.A)(W), [560, 588, 616, 644, 672])),
+    S.walk(k.as('A'), 772),
+    k.set('T', W => nearest(772, [k.role.A])(W)),
+    S.stack(k.as('T'), k.as('A')), S.climb(k.as('T'), 860, 416), S.wait(keyHeld),
+    S.door('all'),
+  ]; };
+  // 27 · Seven Seals: each seal's doctor throws the lever inside; the third seal hides the key.
+  R[26] = () => { const k = kit(); return [
+    S.walk(0, 380), S.walk(0, 291), S.wait(plateOn('p')),
+    S.walk(1, 600), S.walk(1, 515), S.wait(plateOn('q')),
+    k.set('C', W => 2 % W.players.length),
+    S.walk(k.as('C'), 830), S.walk(k.as('C'), 739), S.wait(keyHeld),
+    S.door('all'),
+  ]; };
+  // 28 · Hall of Mirrors: lift the second doctor (the seal's color) to the mirror; the hourglass opens the gate for everyone.
+  R[27] = () => { const k = kit(); return [
+    k.set('T', () => 1), k.set('B', W => nearest(131, [1])(W)),
+    S.walk(k.as('B'), 131), S.stack(k.as('T'), k.as('B')), S.climb(k.as('T'), 70, 416), S.mirror(k.as('T')),
+    S.par(S.walkList(W => except(1)(W), [243, 271, 299, 327, 355]), S.walk(k.as('T'), 870)),
+    S.hold(S.walk(k.as('T'), 870), S.seq(S.wait(plateOn('h')), S.walkList(W => except(1)(W), [560, 590, 620, 650, 700]))),
+    S.walk(k.as('T'), 470),
+    k.set('A', W => nearest(803, [])(W)), S.walk(k.as('A'), 803),
+    k.set('U', W => nearest(803, [k.role.A])(W)), S.stack(k.as('U'), k.as('A')), S.climb(k.as('U'), 870, 416), S.wait(keyHeld),
+    S.door('all'),
+  ]; };
+  // 29 · Into the Dark: cross close behind the lantern, shove the coffin onto the stone, stack for the key.
+  R[28] = () => { const k = kit(); return [
+    S.walk('all', 236, { spread: 28 }),
+    k.set('L', lanternHolder),
+    S.walk('all', 514, { spread: 28 }),
+    S.push(k.as('L'), 1, W => W.boxes[0].x >= 608),
+    S.walkList('all', [675, 703, 731, 759, 787, 815]),
+    k.set('A', W => nearest(835, [])(W)), S.walk(k.as('A'), 835),
+    k.set('U', W => nearest(835, [k.role.A])(W)), S.stack(k.as('U'), k.as('A')), S.climb(k.as('U'), 885, 320), S.wait(keyHeld),
+    S.door('all'),
+  ]; };
+  // 30 · Cathedral of Ash: the first doctor throws the sealed lever and takes the lantern across, sets the coffin on the
+  // stone, then stands at the bridge's end to light it while the others cross and bounce up to the door.
+  R[29] = () => { const k = kit(); return [
+    S.walk(0, 355), S.walk(0, 259), S.wait(plateOn('p')),
+    S.walk(0, 425), S.wait(W => W.lantern.holder !== null), k.set('L', lanternHolder),
+    S.walk(k.as('L'), 643),
+    S.push(k.as('L'), 1, W => W.boxes[0].x >= 736),
+    S.walk(k.as('L'), 643),
+    k.set('K', W => nearest(420, [k.role.L])(W)),
+    S.hold(S.walk(k.as('L'), 643), S.seq(S.walk(k.as('K'), 845), S.wait(keyHeld), S.door(W => except(k.role.L)(W)))),
+    S.door('all'),
+  ]; };
+})();
