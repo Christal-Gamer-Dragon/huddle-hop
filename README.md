@@ -45,6 +45,7 @@ There's also **Same-screen co-op** for up to 4 players on one keyboard (WASD, ar
 - **End-of-run awards:** Pillar of the Order, Strong Back, Relic Hunter, Keybearer, First Through the Door, Leap of Faith and Lost to the Void.
 - **Gothic music:** a slow organ, a low choir and a distant bell, all generated live in the browser.
 - **Settings (⚙):** music and effects volume, screen shake, hat-band patterns to tell colors apart, and name labels.
+- **Saved progress:** cleared rooms are remembered on your device. In the lobby, the host can continue where you left off or pick any room you've reached, and **☰ Rooms** jumps between rooms mid-game.
 - **Dropped connection?** The game reconnects you to the same doctor automatically. The host holds your spot for a minute.
 
 ![A hidden relic above the Crypt Stair ledge](docs/relic.png)

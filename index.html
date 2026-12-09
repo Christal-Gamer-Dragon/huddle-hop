@@ -84,6 +84,15 @@
   .awards{text-align:left;margin:8px 0 4px;font-size:15px}
   .awards div{margin:4px 0}
   .awards .dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);vertical-align:-1px;margin-right:4px}
+  .start-at{font-size:16px;gap:10px;margin:4px 0}
+  .room-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0;max-height:300px;overflow:auto;padding:4px}
+  .room{font-family:Georgia,serif;text-align:center;border:2px solid var(--ink);border-radius:4px;background:#f6eed9;padding:8px 4px;cursor:pointer;box-shadow:0 2px 0 var(--ink);color:var(--ink)}
+  .room .n{font-family:"Cinzel",Georgia,serif;font-size:22px;font-weight:700;line-height:1}
+  .room .nm{font-size:12px;margin-top:3px;min-height:28px}
+  .room .bd{font-size:12px;color:var(--muted);min-height:15px}
+  .room.done{background:#e3ecd6}
+  .room.cur{outline:3px solid #c9a24a;outline-offset:1px}
+  .room.lock{opacity:.45;cursor:default}
   .lslot .dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);margin:0 auto 6px}
 </style>
 </head>
@@ -112,6 +121,7 @@
       <div class="row"><button id="btn-copy" class="ghost small">Copy invite link</button><button id="btn-share" class="ghost small" style="display:none">Share…</button></div>
       <ul id="roster"></ul>
       <p class="small" id="lobby-note">Waiting for the order to gather…</p>
+      <div class="row start-at" id="host-start-at"><span>Start at <b id="start-at-name"></b></span><button class="small ghost" id="btn-pick-room">Change</button></div>
       <div class="row"><button id="btn-start">Begin the night</button><button id="btn-leave" class="ghost">Leave</button></div>
     </div>
   </div>
@@ -121,6 +131,7 @@
       <h2>Same-screen co-op</h2>
       <p class="small" style="margin:0">Each player presses their jump key (or a gamepad’s A button) to join.</p>
       <div class="local-grid" id="local-grid"></div>
+      <div class="row start-at"><span>Start at <b id="lstart-at-name"></b></span><button class="small ghost" id="btn-lpick-room">Change</button></div>
       <div class="row"><button id="btn-lstart">Start</button><button id="btn-lback" class="ghost">Back</button></div>
     </div>
   </div>
@@ -133,6 +144,14 @@
       <div class="opt-title">Hat</div><div class="opts" id="opt-hat"></div>
       <p class="small" id="look-note"></p>
       <div class="row"><button id="btn-look-done">Done</button></div>
+    </div>
+  </div>
+  <div class="screen overlay" id="scr-rooms">
+    <div class="card" style="min-width:600px;max-width:760px">
+      <h2 id="rooms-title">Choose a room</h2>
+      <p class="small" id="rooms-note" style="margin-top:-4px"></p>
+      <div class="room-grid" id="room-grid"></div>
+      <div class="row"><button class="ghost" id="btn-rooms-cancel">Cancel</button></div>
     </div>
   </div>
   <div class="screen overlay" id="scr-settings">
@@ -150,7 +169,7 @@
     <div class="bar">
       <div class="pill" id="hud-room"></div>
       <div id="hud-title"><span class="pill" id="hud-level"></span><div id="hud-hint"></div><div id="hud-warn"></div></div>
-      <div class="btns"><button class="small ghost" id="btn-hset" title="Settings">⚙</button><button class="small ghost" id="btn-restart" title="Restart room (R)">↺ Retry</button><button class="small ghost" id="btn-quit" title="Leave">✕</button></div>
+      <div class="btns"><button class="small ghost" id="btn-hrooms" title="Choose a room">☰ Rooms</button><button class="small ghost" id="btn-hset" title="Settings">⚙</button><button class="small ghost" id="btn-restart" title="Restart room (R)">↺ Retry</button><button class="small ghost" id="btn-quit" title="Leave">✕</button></div>
     </div>
   </div>
   <div id="banner"><div class="card"><h2 id="ban-title"></h2><p class="tag" id="ban-sub"></p><div class="row" id="ban-btns"></div></div></div>
@@ -530,7 +549,7 @@ function stepWorld(w) {
   const RL = w.relic;
   if (RL && !RL.got) for (const p of w.players) if (p.active && ov(p.x, p.y, p.w, p.h, RL)) { RL.got = true; ev('relic', { id: p.id, li: w.li, x: RL.x + 10, y: RL.y + 9 }); const st = statOf(w, p.id); if (st) st.relics++; break; }
   refreshSolids(w);
-  if (w.players.length && w.players.every(p => p.entered)) { w.state = 'clear'; w.clearT = 0; ev('clear'); }
+  if (w.players.length && w.players.every(p => p.entered)) { w.state = 'clear'; w.clearT = 0; ev('clear', { li: w.li }); }
   w.time += DT; w.total += DT;
 }
 function statOf(w, id) {
@@ -702,7 +721,10 @@ function applyVolumes() {
   if (master && AC) master.gain.setTargetAtTime(0.18 * SETTINGS.sfx, AC.currentTime, 0.05);
   if (Music.gain && AC) Music.gain.gain.setTargetAtTime(0.9 * SETTINGS.music, AC.currentTime, 0.3);
 }
-const PROGRESS = Object.assign({ runs: 0, relics: [] }, (() => { try { return JSON.parse(localStorage.getItem('hh-progress') || '{}'); } catch (e) { return {}; } })());
+const PROGRESS = Object.assign({ runs: 0, relics: [], cleared: [] }, (() => { try { return JSON.parse(localStorage.getItem('hh-progress') || '{}'); } catch (e) { return {}; } })());
+const furthestRoom = () => Math.min(LEVELS.length - 1, PROGRESS.cleared.length ? Math.max(...PROGRESS.cleared) + 1 : 0);
+const roomOpen = li => li <= furthestRoom() || PROGRESS.cleared.includes(li);
+function continueRoom() { for (let i = 0; i < LEVELS.length; i++) if (!PROGRESS.cleared.includes(i)) return Math.min(i, furthestRoom()); return 0; }
 function saveProgress() { try { localStorage.setItem('hh-progress', JSON.stringify(PROGRESS)); } catch (e) {} }
 const UNLOCKS = {
   mask: { classic: null, crow: 'run', bone: 'relic1', gilded: 'relic3', ebony: 'relic5' },
@@ -834,6 +856,7 @@ function handleEvents(evs) {
       const before = unlockedCount(); PROGRESS.relics.push(e.li); saveProgress();
       toast(`Relic found! (${PROGRESS.relics.length}/${TOTAL_RELICS})` + (unlockedCount() > before ? ' New look unlocked 🎭' : ''));
     } else if (e.type === 'relic') toast('Relic found!');
+    if (e.type === 'clear' && e.li !== undefined && !PROGRESS.cleared.includes(e.li)) { PROGRESS.cleared.push(e.li); saveProgress(); }
     if (e.type === 'win') { const before = unlockedCount(); PROGRESS.runs++; saveProgress(); if (unlockedCount() > before) setTimeout(() => toast('New looks unlocked! Open 🎭 Appearance'), 2500); }
   }
 }
@@ -1267,6 +1290,7 @@ const G = {
   lastHeard: 0,
   pending: [],       // local-lobby joins
   paused: false,
+  startRoom: null, runStart: 0,
   tokenOf: {}, awayUntil: {}, stats: {}, runRelics: new Set(), awards: null, reconnecting: null, attempt: 0,
 };
 window.HH = { G, FORCE, PARSED, LEVELS, makeWorld, stepWorld, snapshot, newWorld: (li, t) => newWorld(li, t), SETTINGS, PROGRESS, startLocal: n => startLocal(n), step: n => { for (let i = 0; i < n; i++) simTick(); }, };
@@ -1325,6 +1349,8 @@ function renderRoster() {
     ? (n < 2 ? 'Send the link to friends. You can start alone to look around, but the puzzles need 2+.' : `${n} players ready. Start whenever you like!`) + ' Keep this tab open and in front while you host.'
     : 'Waiting for the host to start…';
   $('btn-start').style.display = G.role === 'host' ? '' : 'none';
+  $('host-start-at').style.display = G.role === 'host' ? '' : 'none';
+  refreshStartAt();
 }
 const inviteLink = () => `${location.origin}${location.pathname}?room=${G.code}`;
 $('btn-copy').onclick = async () => {
@@ -1435,16 +1461,47 @@ function computeAwards() {
   add('falls', 'Lost to the Void', n => `fell ${n} time${n > 1 ? 's' : ''}`);
   return out;
 }
+function startRoomName() { const li = G.startRoom === null ? continueRoom() : G.startRoom; return `Room ${li + 1} · ${LEVELS[li].name}`; }
+function refreshStartAt() { const t = startRoomName(); $('start-at-name').textContent = t; $('lstart-at-name').textContent = t; }
+let roomsMode = 'lobby';
+function openRooms(mode) {
+  roomsMode = mode;
+  const cur = mode === 'game' && G.world ? G.world.li : (G.startRoom === null ? continueRoom() : G.startRoom);
+  $('rooms-title').textContent = mode === 'game' ? 'Jump to a room' : 'Choose a starting room';
+  $('rooms-note').textContent = `${PROGRESS.cleared.length} of ${LEVELS.length} rooms cleared · ✓ cleared · ✠ relic found · 🔒 clear the room before it first`;
+  $('room-grid').innerHTML = LEVELS.map((L, i) => {
+    const open = roomOpen(i), done = PROGRESS.cleared.includes(i), relic = PROGRESS.relics.includes(i);
+    return `<div class="room ${done ? 'done' : ''} ${i === cur ? 'cur' : ''} ${open ? '' : 'lock'}" data-li="${i}"><div class="n">${open ? i + 1 : '🔒'}</div><div class="nm">${esc(L.name)}</div><div class="bd">${done ? '✓' : ''} ${relic ? '✠' : ''}</div></div>`;
+  }).join('');
+  document.querySelectorAll('#room-grid .room').forEach(el => el.onclick = () => {
+    const li = +el.dataset.li; if (!roomOpen(li)) return;
+    $('scr-rooms').classList.remove('on'); sfx({ type: 'click' });
+    if (roomsMode === 'game') jumpToRoom(li);
+    else { G.startRoom = li; refreshStartAt(); }
+  });
+  $('scr-rooms').classList.add('on');
+}
+function jumpToRoom(li) {
+  if (!G.world) return;
+  G.world = newWorld(li, G.world.total);
+  const msg = `Jumped to Room ${li + 1} · ${LEVELS[li].name}`;
+  toast(msg); if (G.net) G.net.broadcast({ t: 'toast', msg });
+}
+$('btn-pick-room').onclick = () => openRooms('lobby');
+$('btn-lpick-room').onclick = () => openRooms('lobby');
+$('btn-hrooms').onclick = () => openRooms('game');
+$('btn-rooms-cancel').onclick = () => $('scr-rooms').classList.remove('on');
 function hostStartGame() {
   G.stats = {}; G.runRelics = new Set(); G.awards = null;
-  G.world = newWorld(0, 0);
+  G.runStart = G.startRoom === null ? continueRoom() : G.startRoom;
+  G.world = newWorld(G.runStart, 0);
   G.inGame = true;
   if (G.net) G.net.broadcast({ t: 'start' });
   enterGame();
 }
 function doRestart(byId) {
   const w = G.world; if (!w) return;
-  const li = w.state === 'win' ? 0 : w.li;
+  const li = w.state === 'win' ? (G.runStart = 0) : w.li;
   const total = w.state === 'win' ? 0 : w.total - w.time;
   if (w.state === 'win') { G.stats = {}; G.runRelics = new Set(); G.awards = null; }
   G.world = newWorld(li, total);
@@ -1526,6 +1583,7 @@ function openLocalLobby() {
   renderLocal(); show('local');
 }
 function renderLocal() {
+  refreshStartAt();
   const labels = ['W A S D', '↑ ← ↓ →', 'I J K L', 'Numpad 8 4 5 6'];
   $('local-grid').innerHTML = labels.map((l, i) => {
     const r = G.roster.find(x => x.id === 'L' + i);
@@ -1544,7 +1602,8 @@ function startLocal(n) {
   if (n) { G.roster = []; for (let i = 0; i < n; i++) localJoin(i); }
   G.ctls = {}; G.roster.forEach(r => G.ctls[r.id] = new Ctl(localRead(+r.id.slice(1))));
   G.stats = {}; G.runRelics = new Set(); G.awards = null;
-  G.world = newWorld(0, 0); G.inGame = true;
+  G.runStart = G.startRoom === null ? continueRoom() : G.startRoom;
+  G.world = newWorld(G.runStart, 0); G.inGame = true;
   enterGame();
 }
 function pollLocalLobby() {
@@ -1556,10 +1615,12 @@ function pollLocalLobby() {
 
 // ---------- shared game flow ----------
 function enterGame() {
+  $('btn-hrooms').style.display = G.role === 'client' ? 'none' : '';
   show('game');
   G.lastLevel = -1; G.lastState = null;
 }
 function leave(silent) {
+  G.startRoom = null; $('scr-rooms').classList.remove('on');
   G.attempt++; G.reconnecting = null; setWarn('');
   if (G.net) { try { if (G.role === 'host') G.net.broadcast({ t: 'bye' }); } catch (e) {} const n = G.net; setTimeout(() => { try { n.close(); } catch (e) {} }, 150); }
   G.net = null; G.world = null; G.inGame = false; G.role = null; G.snap = null; G.buf = []; G.me = null;
@@ -1639,7 +1700,7 @@ function updateHud(s) {
     } else if (s.st === 'win') {
       const m = Math.floor(s.tm / 60), sec = Math.floor(s.tm % 60);
       $('ban-title').textContent = 'Dawn breaks. You survived the night.';
-      $('ban-sub').innerHTML = `All ${LEVELS.length} chambers in ${m}:${String(sec).padStart(2, '0')} · ✠ ${s.rr || 0}/${TOTAL_RELICS} relics` +
+      $('ban-sub').innerHTML = (s.rs ? `Rooms ${s.rs + 1}–${LEVELS.length}` : `All ${LEVELS.length} chambers`) + ` in ${m}:${String(sec).padStart(2, '0')} · ✠ ${s.rr || 0}/${TOTAL_RELICS} relics` +
         (s.aw && s.aw.length ? '<div class="awards">' + s.aw.map(a => `<div><span class="dot" style="background:${COLORS[a.color] || COLORS[0]}"></span><b>${esc(a.title)}</b>: ${esc(a.name)} <span class="small">${esc(a.desc)}</span></div>`).join('') + '</div>' : '');
       $('ban-btns').innerHTML = G.role === 'client' ? '<span class="small">The host can start a new run.</span>' : '<button id="btn-again">Another night</button>';
       const again = $('btn-again'); if (again) again.onclick = () => doRestart(G.me);
@@ -1673,7 +1734,7 @@ function simTick() {
     evs.forEach(e => { if (e.type === 'relic') G.runRelics.add(e.li); });
     handleEvents(evs); G.hostEvents.push(...evs);
     G.snap = snapshot(G.world);
-    G.snap.rr = G.runRelics.size;
+    G.snap.rr = G.runRelics.size; G.snap.rs = G.runStart;
     if (G.snap.st === 'win') G.snap.aw = G.awards;
     for (const id in G.awayUntil) if (now > G.awayUntil[id]) removeMember(id);
     G.tick = (G.tick || 0) + 1;
